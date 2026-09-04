@@ -1,0 +1,432 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Motivasi — Log Latihan</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="theme-color" content="#14201B">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<!--
+  PENTING: halaman ini SENGAJA berdiri sendiri, sama seperti explore.html —
+  tidak memuat shared.js, tidak lewat layar kunci (PIN), dan tidak pernah
+  memanggil Apps Script Anda. Semua kutipan disimpan LOKAL di file ini
+  (bukan lewat API pihak ketiga), supaya tidak pernah kena masalah CORS
+  atau down seperti yang sempat terjadi di explore.html.
+-->
+<style>
+  :root{
+    --bg:#14201B;
+    --surface:#1C2B23;
+    --surface-2:#20312A;
+    --line:#3A4A40;
+    --text:#EDEAE0;
+    --muted:#8FA396;
+    --accent:#D9A441;
+    --accent-2:#B5533C;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--bg);
+    color:var(--text);
+    font-family:'IBM Plex Sans', system-ui, sans-serif;
+    -webkit-tap-highlight-color:transparent;
+  }
+  #app{ max-width:560px; margin:0 auto; padding:0 16px 48px; min-height:100vh; }
+
+  header.topbar{
+    display:flex; align-items:center; justify-content:space-between;
+    padding:18px 0 8px; gap:10px;
+  }
+  .back-link{
+    display:flex; align-items:center; justify-content:center;
+    width:34px;height:34px; border:1px solid var(--line); border-radius:8px;
+    text-decoration:none; color:var(--text); font-size:16px; flex:0 0 auto;
+  }
+  .brand{ font-family:'Bebas Neue', sans-serif; letter-spacing:0.5px; font-size:24px; flex:1; }
+
+  .hero-card{
+    margin:14px 0 18px;
+    background:
+      radial-gradient(circle at 100% 0%, rgba(217,164,65,.14), transparent 34%),
+      linear-gradient(165deg, var(--surface) 0%, var(--surface-2) 100%);
+    border:1px solid var(--line);
+    border-radius:18px;
+    padding:24px 20px 20px;
+    position:relative;
+    overflow:hidden;
+    box-shadow:0 16px 40px rgba(0,0,0,.16);
+  }
+  .hero-label{
+    display:flex; align-items:center; gap:7px;
+    font-size:11px; text-transform:uppercase; letter-spacing:0.8px; color:var(--accent);
+    font-weight:700; margin-bottom:12px;
+  }
+  .hero-label::before{
+    content:""; width:7px; height:7px; border-radius:50%; background:var(--accent);
+    box-shadow:0 0 0 4px rgba(217,164,65,.12);
+  }
+  .hero-quote{
+    font-size:20px; line-height:1.5; font-weight:650; margin-bottom:12px;
+    min-height:100px; display:flex; align-items:center;
+    letter-spacing:-.2px;
+  }
+  .hero-author{ font-size:12.5px; color:var(--muted); }
+  .hero-tag{
+    display:inline-block; margin-top:10px; font-size:10.5px; padding:3px 9px;
+    border-radius:20px; border:1px solid var(--line); color:var(--muted);
+  }
+  .hero-actions{ display:flex; gap:8px; margin-top:16px; }
+  .hero-btn{
+    flex:1; text-align:center; padding:11px 0; border-radius:10px; border:1px solid var(--line);
+    background:rgba(255,255,255,.02); color:var(--text); font-family:inherit; font-size:13px; cursor:pointer;
+    transition:.18s ease;
+  }
+  .hero-btn:hover{ border-color:var(--accent); transform:translateY(-1px); }
+  .hero-btn:disabled{ opacity:.55; cursor:wait; transform:none; }
+  .hero-btn.primary{ background:var(--accent); border-color:var(--accent); color:var(--bg); font-weight:700; }
+  .hero-btn:active{ transform:scale(0.98); }
+
+  .section-label{
+    font-size:11.5px; color:var(--muted); text-transform:uppercase; letter-spacing:0.5px;
+    margin:22px 0 10px;
+  }
+  .mood-grid{ display:grid; grid-template-columns:repeat(2,1fr); gap:8px; margin-bottom:8px; }
+  .mood-btn{
+    border:1px solid var(--line); background:var(--surface); color:var(--text);
+    border-radius:12px; padding:12px 10px; text-align:left; cursor:pointer;
+    font:600 12px/1.2 inherit; transition:.18s ease;
+  }
+  .mood-btn span{ display:block; font-size:20px; line-height:1; margin-bottom:9px; }
+  .mood-btn strong{ display:block; font-size:14px; line-height:1.2; margin-bottom:4px; }
+  .mood-btn small{ display:block; color:var(--muted); font-size:10.5px; line-height:1.35; font-weight:500; }
+  .mood-btn.active{ border-color:var(--accent); background:rgba(217,164,65,.12); }
+  .source-note{ margin-top:12px; color:var(--muted); font-size:10px; line-height:1.45; }
+  .source-note a{ color:var(--muted); }
+
+  .cat-chip-row{ display:flex; flex-wrap:wrap; gap:8px; margin-bottom:14px; }
+  .cat-chip{
+    padding:8px 13px; border-radius:20px; border:1px solid var(--line);
+    background:var(--surface); color:var(--text); font-size:12.5px; cursor:pointer;
+  }
+  .cat-chip.active{ border-color:var(--accent); background:rgba(217,164,65,0.14); color:var(--accent); }
+
+  .quote-list{ display:flex; flex-direction:column; gap:8px; }
+  .quote-row{
+    background:var(--surface); border:1px solid var(--line); border-radius:10px;
+    padding:14px 14px;
+    opacity:0; transform:translateY(6px);
+    animation:rowIn .3s ease forwards;
+  }
+  @keyframes rowIn{ to{ opacity:1; transform:translateY(0); } }
+  .quote-row-text{ font-size:14px; line-height:1.55; margin-bottom:6px; }
+  .quote-row-meta{ display:flex; justify-content:space-between; align-items:center; gap:8px; }
+  .quote-row-author{ font-size:11.5px; color:var(--muted); }
+  .quote-row-tag{ font-size:10px; color:var(--muted); border:1px solid var(--line); border-radius:20px; padding:2px 8px; flex:0 0 auto; }
+</style>
+</head>
+<body>
+<div id="app">
+  <header class="topbar">
+    <a href="index.html" class="back-link" title="Kembali">‹</a>
+    <div class="brand">MOTIVASI</div>
+  </header>
+
+  <div class="hero-card">
+    <div class="hero-label">Quote hari ini</div>
+    <div class="hero-quote" id="heroQuoteText">–</div>
+    <div class="hero-author" id="heroQuoteAuthor">–</div>
+    <div class="hero-tag" id="heroQuoteTag">–</div>
+    <div class="hero-actions">
+      <button class="hero-btn primary" id="shuffleBtn">🔀 Kejutkan aku</button>
+      <button class="hero-btn" id="copyBtn">📋 Salin</button>
+    </div>
+  </div>
+
+  <div class="section-label">Lagi butuh dorongan apa?</div>
+  <div class="mood-grid" id="moodGrid"></div>
+
+  <div class="section-label">Jelajah semua kata-kata</div>
+  <div class="cat-chip-row" id="categoryChips"></div>
+  <div class="quote-list" id="quoteList"></div>
+  <div class="source-note" id="sourceNote">
+    Quote online akan dicoba secara berkala dan disimpan di perangkat. Jika sumber online tidak tersedia, aplikasi otomatis memakai koleksi lokal.
+  </div>
+</div>
+
+<script>
+// ====================== DATA (lokal, tidak bergantung API pihak ketiga) ======================
+const QUOTES = [
+  { text: 'Konsistensi kecil yang diulang tiap hari mengalahkan usaha besar yang cuma sekali.', author: 'Anonim', tag: 'Konsistensi' },
+  { text: "It does not matter how slowly you go as long as you do not stop.", author: 'Confucius', tag: 'Konsistensi' },
+  { text: 'Latihan hari ini nggak harus sempurna — cukup lebih baik dari nggak sama sekali.', author: 'Anonim', tag: 'Olahraga' },
+  { text: "The only bad workout is the one that didn't happen.", author: 'Anonim', tag: 'Olahraga' },
+  { text: 'Badan yang kamu punya sekarang adalah hasil dari kebiasaan yang kamu ulang, bukan keputusan sekali jalan.', author: 'Anonim', tag: 'Kebiasaan' },
+  { text: "Discipline is choosing between what you want now and what you want most.", author: 'Abraham Lincoln', tag: 'Disiplin' },
+  { text: 'Nggak perlu langsung 1 jam, 15 menit gerak badan tetap dihitung.', author: 'Anonim', tag: 'Olahraga' },
+  { text: "Small daily improvements are the key to staggering long-term results.", author: 'Anonim', tag: 'Konsistensi' },
+  { text: 'Capek boleh, berhenti jangan.', author: 'Anonim', tag: 'Semangat' },
+  { text: "You don't have to be great to start, but you have to start to be great.", author: 'Zig Ziglar', tag: 'Semangat' },
+  { text: 'Istirahat itu bagian dari latihan, bukan lawan dari latihan.', author: 'Anonim', tag: 'Kesehatan' },
+  { text: "Take care of your body. It's the only place you have to live.", author: 'Jim Rohn', tag: 'Kesehatan' },
+  { text: 'Progress kamu nggak harus dibandingkan sama orang lain, cukup dibandingkan sama kamu kemarin.', author: 'Anonim', tag: 'Mindset' },
+  { text: "Progress, not perfection.", author: 'Anonim', tag: 'Mindset' },
+  { text: 'Rasa males itu wajar datang, yang penting kamu tetap mulai walau cuma sedikit.', author: 'Anonim', tag: 'Semangat' },
+  { text: "Motivation gets you started. Habit keeps you going.", author: 'Jim Ryun', tag: 'Kebiasaan' },
+  { text: 'Tubuh sehat itu investasi, bukan pengeluaran.', author: 'Anonim', tag: 'Kesehatan' },
+  { text: "Strength does not come from winning. Your struggles develop your strengths.", author: 'Arnold Schwarzenegger', tag: 'Semangat' },
+  { text: 'Satu langkah kecil hari ini lebih berarti dari rencana besar yang nggak pernah dimulai.', author: 'Anonim', tag: 'Mindset' },
+  { text: "A year from now you may wish you had started today.", author: 'Karen Lamb', tag: 'Semangat' },
+  { text: 'Jangan tunggu termotivasi buat mulai, mulai dulu baru motivasi menyusul.', author: 'Anonim', tag: 'Mindset' },
+  { text: "Success is the sum of small efforts, repeated day in and day out.", author: 'Robert Collier', tag: 'Konsistensi' },
+  { text: 'Kalau hari ini berat, cukup lakukan versi paling ringannya — jangan skip total.', author: 'Anonim', tag: 'Konsistensi' },
+  { text: "Sore today, strong tomorrow.", author: 'Anonim', tag: 'Olahraga' },
+  { text: 'Bukan soal seberapa cepat, tapi soal seberapa sering kamu balik lagi.', author: 'Anonim', tag: 'Konsistensi' },
+  { text: "Your body can stand almost anything. It's your mind you have to convince.", author: 'Anonim', tag: 'Mindset' },
+  { text: 'Cintai proses, bukan cuma hasil akhirnya.', author: 'Anonim', tag: 'Mindset' },
+  { text: "The pain you feel today will be the strength you feel tomorrow.", author: 'Anonim', tag: 'Semangat' },
+  { text: 'Rawat tubuhmu seperti kamu merawat orang yang kamu sayang.', author: 'Anonim', tag: 'Kesehatan' },
+  { text: "Take care of yourself, you belong to someone who loves you.", author: 'Anonim', tag: 'Kesehatan' },
+  { text: 'Nggak apa-apa istirahat hari ini, asal besok balik lagi.', author: 'Anonim', tag: 'Kesehatan' },
+  { text: "Rest when you're weary. Refresh and renew yourself.", author: 'Ralph Marston', tag: 'Kesehatan' },
+  { text: 'Semangat itu menular — kasih semangat ke orang terdekatmu juga.', author: 'Anonim', tag: 'Semangat' },
+  { text: "We rise by lifting others.", author: 'Robert Ingersoll', tag: 'Semangat' },
+  { text: 'Setiap latihan yang kamu catat adalah bukti kamu jaga janji sama diri sendiri.', author: 'Anonim', tag: 'Kebiasaan' },
+  { text: "Discipline is the bridge between goals and accomplishment.", author: 'Jim Rohn', tag: 'Disiplin' },
+  { text: 'Nggak perlu jadi versi orang lain, cukup jadi versi lebih sehat dari dirimu kemarin.', author: 'Anonim', tag: 'Mindset' },
+  { text: "Fall in love with taking care of yourself.", author: 'Anonim', tag: 'Kesehatan' },
+  { text: 'Konsisten itu bukan soal semangat tiap hari, tapi soal tetap jalan walau nggak semangat.', author: 'Anonim', tag: 'Disiplin' },
+  { text: "Energy and persistence conquer all things.", author: 'Benjamin Franklin', tag: 'Disiplin' }
+];
+
+
+const MOODS = [
+  { id:'gas', icon:'🔥', title:'Gas', sub:'Butuh dorongan buat mulai', tags:['Semangat','Olahraga'] },
+  { id:'capek', icon:'😮‍💨', title:'Lagi capek', sub:'Tetap jaga ritme', tags:['Kesehatan','Konsistensi'] },
+  { id:'disiplin', icon:'💪', title:'Disiplin', sub:'Nggak nunggu mood', tags:['Disiplin','Kebiasaan'] },
+  { id:'mindset', icon:'🧠', title:'Mindset', sub:'Balik ke tujuan', tags:['Mindset','Konsistensi'] },
+  { id:'selfcare', icon:'❤️', title:'Self care', sub:'Rawat badan, bukan paksa', tags:['Kesehatan'] }
+];
+
+const ZENQUOTES_URL = 'https://zenquotes.io/api/quotes';
+const ZEN_CACHE_KEY = 'motivasi_zenquotes_v1';
+const ZEN_CACHE_TTL = 6 * 60 * 60 * 1000;
+const LOCAL_QUOTE_KEY = 'motivasi_local_pool_v1';
+
+const CATEGORIES = ['Semua', ...Array.from(new Set(QUOTES.map(q => q.tag)))];
+
+function normalizeOnlineQuote(item) {
+  if (!item || !item.q) return null;
+  return {
+    text: String(item.q).trim(),
+    author: String(item.a || 'Anonim').trim(),
+    tag: inferTag(String(item.q))
+  };
+}
+
+function inferTag(text) {
+  const t = text.toLowerCase();
+  if (/discipline|disciplin|habit|consistent|consistency|routine|repeat/.test(t)) return 'Disiplin';
+  if (/health|body|rest|recover|sleep|care|strong/.test(t)) return 'Kesehatan';
+  if (/start|action|courage|motivat|win|fight|keep going|quit|hard/.test(t)) return 'Semangat';
+  if (/progress|goal|mind|believe|focus|success|failure/.test(t)) return 'Mindset';
+  if (/workout|exercise|train|fitness|run|gym/.test(t)) return 'Olahraga';
+  return 'Inspirasi';
+}
+
+function getCachedOnlineQuotes() {
+  try {
+    const raw = localStorage.getItem(ZEN_CACHE_KEY);
+    if (!raw) return [];
+    const data = JSON.parse(raw);
+    if (!Array.isArray(data.items)) return [];
+    return data.items;
+  } catch (_) { return []; }
+}
+
+function saveCachedOnlineQuotes(items) {
+  try {
+    localStorage.setItem(ZEN_CACHE_KEY, JSON.stringify({
+      savedAt: Date.now(),
+      items: items.slice(0, 80)
+    }));
+  } catch (_) {}
+}
+
+async function refreshOnlineQuotes() {
+  const cached = getCachedOnlineQuotes();
+  const savedAt = (() => {
+    try { return Number(JSON.parse(localStorage.getItem(ZEN_CACHE_KEY) || '{}').savedAt || 0); }
+    catch (_) { return 0; }
+  })();
+
+  if (cached.length && Date.now() - savedAt < ZEN_CACHE_TTL) return cached;
+
+  try {
+    const response = await fetch(ZENQUOTES_URL, { cache:'no-store' });
+    if (!response.ok) throw new Error('HTTP ' + response.status);
+    const raw = await response.json();
+    const items = Array.isArray(raw) ? raw.map(normalizeOnlineQuote).filter(Boolean) : [];
+    if (items.length) {
+      saveCachedOnlineQuotes(items);
+      return items;
+    }
+  } catch (_) {
+    // Free ZenQuotes may reject browser CORS. Local fallback keeps the page working.
+  }
+  return cached;
+}
+
+function allQuotes() {
+  const online = getCachedOnlineQuotes();
+  const seen = new Set();
+  return [...QUOTES, ...online].filter(q => {
+    const key = q.text.toLowerCase();
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
+}
+
+function quoteForMood(mood) {
+  const pool = allQuotes().filter(q => mood.tags.includes(q.tag));
+  return pool.length ? pool : allQuotes();
+}
+
+
+const el = {
+  heroQuoteText: document.getElementById('heroQuoteText'),
+  heroQuoteAuthor: document.getElementById('heroQuoteAuthor'),
+  heroQuoteTag: document.getElementById('heroQuoteTag'),
+  shuffleBtn: document.getElementById('shuffleBtn'),
+  copyBtn: document.getElementById('copyBtn'),
+  categoryChips: document.getElementById('categoryChips'),
+  quoteList: document.getElementById('quoteList'),
+  moodGrid: document.getElementById('moodGrid'),
+  sourceNote: document.getElementById('sourceNote')
+};
+
+let activeCategory = 'Semua';
+let currentQuote = null;
+
+// ====================== QUOTE HARI INI ======================
+function todaySeed() {
+  const d = new Date();
+  const ymd = d.getFullYear() * 372 + (d.getMonth() + 1) * 31 + d.getDate();
+  return ymd;
+}
+
+function dailyQuote(pool) {
+  if (!pool.length) return QUOTES[0];
+  const index = Math.abs(todaySeed()) % pool.length;
+  return pool[index];
+}
+
+function renderHero(quote) {
+  currentQuote = quote;
+  el.heroQuoteText.textContent = '"' + quote.text + '"';
+  el.heroQuoteAuthor.textContent = '— ' + quote.author;
+  el.heroQuoteTag.textContent = quote.tag;
+}
+
+function showRandomQuote(pool = allQuotes()) {
+  if (!pool.length) return;
+  let next = pool[Math.floor(Math.random() * pool.length)];
+  if (pool.length > 1) {
+    while (currentQuote && next.text === currentQuote.text) {
+      next = pool[Math.floor(Math.random() * pool.length)];
+    }
+  }
+  renderHero(next);
+}
+
+function renderMoodGrid() {
+  el.moodGrid.innerHTML = '';
+  MOODS.forEach(mood => {
+    const btn = document.createElement('button');
+    btn.className = 'mood-btn';
+    btn.innerHTML = `<span>${mood.icon}</span><strong>${mood.title}</strong><small>${mood.sub}</small>`;
+    btn.onclick = () => {
+      document.querySelectorAll('.mood-btn').forEach(x => x.classList.remove('active'));
+      btn.classList.add('active');
+      showRandomQuote(quoteForMood(mood));
+    };
+    el.moodGrid.appendChild(btn);
+  });
+}
+
+// ====================== JELAJAH KATEGORI ======================
+function renderCategoryChips() {
+  el.categoryChips.innerHTML = '';
+  CATEGORIES.forEach(cat => {
+    const chip = document.createElement('div');
+    chip.className = 'cat-chip' + (activeCategory === cat ? ' active' : '');
+    chip.textContent = cat;
+    chip.onclick = () => {
+      activeCategory = cat;
+      renderCategoryChips();
+      renderQuoteList();
+    };
+    el.categoryChips.appendChild(chip);
+  });
+}
+
+function renderQuoteList() {
+  el.quoteList.innerHTML = '';
+  const pool = allQuotes();
+  const items = activeCategory === 'Semua' ? pool : pool.filter(q => q.tag === activeCategory);
+  items.forEach((q, i) => {
+    const row = document.createElement('div');
+    row.className = 'quote-row';
+    row.style.animationDelay = (i * 30) + 'ms';
+    row.innerHTML = `
+      <div class="quote-row-text">"${q.text}"</div>
+      <div class="quote-row-meta">
+        <div class="quote-row-author">— ${q.author}</div>
+        <div class="quote-row-tag">${q.tag}</div>
+      </div>
+    `;
+    el.quoteList.appendChild(row);
+  });
+}
+
+// ====================== EVENTS ======================
+el.shuffleBtn.onclick = () => {
+  el.shuffleBtn.disabled = true;
+  showRandomQuote(allQuotes());
+  setTimeout(() => { el.shuffleBtn.disabled = false; }, 180);
+};
+el.copyBtn.onclick = async () => {
+  if (!currentQuote) return;
+  const text = '"' + currentQuote.text + '" — ' + currentQuote.author;
+  try {
+    await navigator.clipboard.writeText(text);
+    el.copyBtn.textContent = '✅ Tersalin';
+    setTimeout(() => { el.copyBtn.textContent = '📋 Salin'; }, 1500);
+  } catch (err) {
+    // clipboard API mungkin diblokir (mis. http non-secure) — abaikan senyap
+  }
+};
+
+// ====================== INIT ======================
+renderMoodGrid();
+renderHero(dailyQuote(QUOTES));
+renderCategoryChips();
+renderQuoteList();
+
+(async function hydrateMotivation() {
+  const online = await refreshOnlineQuotes();
+  if (online.length) {
+    renderHero(dailyQuote(allQuotes()));
+    renderQuoteList();
+    el.sourceNote.textContent = 'Koleksi online aktif + quote lokal sebagai cadangan. Sumber: ZenQuotes API.';
+  } else {
+    el.sourceNote.textContent = 'Mode offline: memakai koleksi quote lokal. Aplikasi tetap berjalan tanpa koneksi API.';
+  }
+})();
+</script>
+</body>
+</html>

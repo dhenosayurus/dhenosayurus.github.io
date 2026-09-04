@@ -1,0 +1,767 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Explore — Log Latihan</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="theme-color" content="#14201B">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="shared.js"></script>
+<!--
+  PENTING: halaman ini SENGAJA berdiri sendiri secara ALUR — tidak pernah
+  memanggil initGate() (jadi TIDAK PERNAH minta PIN), dan kalau Apps Script
+  Anda down/berubah, index.html & dashboard.html (yang pakai PIN & menyimpan
+  data latihan Anda) TIDAK ikut terganggu. shared.js dimuat HANYA untuk baca
+  CONFIG.API_URL (satu tempat, tidak perlu tempel URL dua kali) — tidak ada
+  layar kunci yang muncul di halaman ini.
+
+  CATATAN FIX (riwayat percobaan):
+  1) fetch langsung ke wger.de dari browser diblokir CORS (wger tidak
+     mengirim header yang mengizinkan itu).
+  2) fallback ke proxy publik allorigins.win — ternyata proxy itu sendiri
+     sering down/timeout, jadi tetap gagal.
+  3) SEKARANG: diteruskan lewat Apps Script Anda sendiri (action=wgerProxy,
+     lihat wger-proxy-snippet.gs) — server-ke-server, tidak kena CORS sama
+     sekali, dan hosting-nya di infrastruktur Google. Tidak perlu API key
+     apa pun, karena data yang diambil murni database publik wger.de.
+-->
+<style>
+  :root{
+    --bg:#14201B;
+    --surface:#1C2B23;
+    --surface-2:#20312A;
+    --line:#3A4A40;
+    --text:#EDEAE0;
+    --muted:#8FA396;
+    --accent:#D9A441;
+    --accent-2:#B5533C;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--bg);
+    color:var(--text);
+    font-family:'IBM Plex Sans', system-ui, sans-serif;
+    -webkit-tap-highlight-color:transparent;
+  }
+  #app{ max-width:560px; margin:0 auto; padding:0 16px 48px; min-height:100vh; }
+
+  header.topbar{
+    display:flex; align-items:center; justify-content:space-between;
+    padding:18px 0 8px; gap:10px;
+  }
+  .back-link{
+    display:flex; align-items:center; justify-content:center;
+    width:34px;height:34px; border:1px solid var(--line); border-radius:8px;
+    text-decoration:none; color:var(--text); font-size:16px; flex:0 0 auto;
+  }
+  .brand{ font-family:'Bebas Neue', sans-serif; letter-spacing:0.5px; font-size:24px; flex:1; }
+  .attribution{ font-size:10.5px; color:var(--muted); }
+
+  .search-wrap{ margin:8px 0 4px; }
+  .search-wrap input{
+    width:100%; background:var(--surface); border:1px solid var(--line); color:var(--text);
+    border-radius:9px; padding:13px 14px; font-family:inherit; font-size:14.5px;
+  }
+  .search-wrap input:focus{ outline:none; border-color:var(--accent); }
+
+  .tabs{ display:flex; gap:8px; margin:12px 0 16px; }
+  .tab-btn{
+    flex:1; text-align:center; padding:9px 0; border-radius:8px; border:1px solid var(--line);
+    background:transparent; color:var(--muted); font-family:inherit; font-size:13px; cursor:pointer;
+  }
+  .tab-btn.active{ border-color:var(--accent); color:var(--accent); background:rgba(217,164,65,0.1); }
+
+  .cat-chip-row{ display:flex; flex-wrap:wrap; gap:8px; margin-bottom:16px; }
+  .cat-chip{
+    padding:8px 13px; border-radius:20px; border:1px solid var(--line);
+    background:var(--surface); color:var(--text); font-size:12.5px; cursor:pointer;
+  }
+  .cat-chip.active{ border-color:var(--accent); background:rgba(217,164,65,0.14); color:var(--accent); }
+  .search-suggestion{font-size:12.5px;color:var(--muted);padding:2px 2px 8px;}
+  .search-suggestion button{border:0;background:none;color:var(--accent);font:inherit;font-weight:600;padding:0;cursor:pointer;}
+  .category-group{width:100%;}
+  .category-title{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin:2px 0 7px;}
+  .category-items{display:flex;flex-wrap:wrap;gap:8px;}
+
+  .result-list{ display:flex; flex-direction:column; gap:8px; }
+  .result-row{
+    display:flex; align-items:center; gap:12px;
+    background:var(--surface); border:1px solid var(--line); border-radius:10px;
+    padding:10px 12px; cursor:pointer;
+    opacity:0; transform:translateY(6px);
+    animation:rowIn .3s ease forwards;
+  }
+  @keyframes rowIn{ to{ opacity:1; transform:translateY(0); } }
+  .result-thumb{
+    width:42px; height:42px; border-radius:8px; background:var(--surface-2);
+    object-fit:contain; flex:0 0 auto;
+  }
+  .result-thumb-placeholder{
+    width:42px; height:42px; border-radius:8px; background:var(--surface-2);
+    flex:0 0 auto; display:flex; align-items:center; justify-content:center; font-size:18px;
+  }
+  .result-info{ flex:1; min-width:0; }
+  .result-name{ font-size:14px; font-weight:600; }
+  .result-cat{ font-size:11.5px; color:var(--muted); margin-top:2px; }
+  .result-arrow{ color:var(--muted); font-size:16px; flex:0 0 auto; }
+
+  .state-msg{ text-align:center; color:var(--muted); font-size:13px; padding:36px 14px; line-height:1.6; }
+  .skeleton-row{
+    height:62px; border-radius:10px; margin-bottom:8px;
+    background:linear-gradient(90deg, var(--surface) 25%, var(--surface-2) 50%, var(--surface) 75%);
+    background-size:200% 100%; animation:shimmer 1.4s infinite;
+  }
+  @keyframes shimmer{ 0%{background-position:200% 0;} 100%{background-position:-200% 0;} }
+
+  /* ===== Detail overlay ===== */
+  #detailOverlay{
+    position:fixed; inset:0; z-index:999; background:rgba(10,15,12,0.75);
+    display:flex; align-items:flex-end; justify-content:center;
+    opacity:0; pointer-events:none; transition:opacity .25s ease;
+  }
+  #detailOverlay.open{ opacity:1; pointer-events:auto; }
+  .detail-sheet{
+    width:100%; max-width:560px; max-height:85vh; overflow-y:auto;
+    background:var(--bg); border-radius:18px 18px 0 0; border:1px solid var(--line); border-bottom:none;
+    padding:20px 18px calc(24px + env(safe-area-inset-bottom));
+    transform:translateY(24px); transition:transform .3s cubic-bezier(.22,1,.36,1);
+  }
+  #detailOverlay.open .detail-sheet{ transform:translateY(0); }
+  .detail-close{
+    display:block; margin:0 0 12px auto; width:32px; height:32px; border-radius:50%;
+    background:var(--surface); border:1px solid var(--line); color:var(--text); font-size:15px; cursor:pointer;
+  }
+  .detail-img{ width:100%; max-height:280px; object-fit:contain; border-radius:12px; margin-bottom:14px; background:var(--surface); }
+  .detail-name{ font-family:'Bebas Neue', sans-serif; font-size:26px; letter-spacing:0.3px; margin-bottom:6px; }
+  .detail-tags{ display:flex; flex-wrap:wrap; gap:6px; margin-bottom:14px; }
+  .detail-tag{ font-size:11px; padding:4px 10px; border-radius:20px; background:var(--surface); border:1px solid var(--line); color:var(--muted); }
+  .detail-section-label{ font-size:11.5px; color:var(--muted); text-transform:uppercase; letter-spacing:0.5px; margin:14px 0 6px; }
+  .detail-desc{ font-size:13.5px; line-height:1.7; white-space:pre-line; color:var(--text); }
+  .detail-loading{ text-align:center; color:var(--muted); font-size:13px; padding:30px 0; }
+</style>
+</head>
+<body>
+<div id="app">
+  <header class="topbar">
+    <a href="index.html" class="back-link" title="Kembali">‹</a>
+    <div class="brand">EXPLORE</div>
+    <div class="attribution">data: wger.de</div>
+  </header>
+
+  <div class="search-wrap">
+    <input type="text" id="searchInput" placeholder="🔍 Cari gerakan (mis. squat, plank, deadlift...)">
+  </div>
+
+  <div class="tabs">
+    <button class="tab-btn active" id="tabSearch">Pencarian</button>
+    <button class="tab-btn" id="tabCategory">Jelajah Kategori</button>
+  </div>
+
+  <div id="categoryChips" class="cat-chip-row" style="display:none;"></div>
+
+  <div id="resultList" class="result-list"></div>
+</div>
+
+<div id="detailOverlay">
+  <div class="detail-sheet" id="detailSheet"></div>
+</div>
+
+<script>
+// ====================== KONFIGURASI (mandiri, tidak terkait shared.js selain CONFIG.API_URL) ======================
+const LANG_ENGLISH_ID = 2;
+let LANG_INDONESIAN_ID = null;
+let languageReady = false;
+
+const el = {
+  searchInput: document.getElementById('searchInput'),
+  tabSearch: document.getElementById('tabSearch'),
+  tabCategory: document.getElementById('tabCategory'),
+  categoryChips: document.getElementById('categoryChips'),
+  resultList: document.getElementById('resultList'),
+  detailOverlay: document.getElementById('detailOverlay'),
+  detailSheet: document.getElementById('detailSheet')
+};
+
+let mode = 'search'; // 'search' | 'category'
+let searchTimer = null;
+let categoriesCache = null;
+let activeCategoryId = null;
+const searchCache = {}; // { [query]: results[] } — hindari fetch berulang untuk query yang sama
+
+// ====================== HELPERS ======================
+function escapeHtml(str) {
+  const d = document.createElement('div');
+  d.textContent = String(str == null ? '' : str);
+  return d.innerHTML;
+}
+
+function stripHtml(html) {
+  if (!html) return '';
+  const tmp = document.createElement('div');
+  tmp.innerHTML = html; // aman: elemen tidak pernah dimasukkan ke document, script tidak dieksekusi
+  return (tmp.textContent || tmp.innerText || '').replace(/\n{3,}/g, '\n\n').trim();
+}
+
+function showSkeleton(count) {
+  el.resultList.innerHTML = '';
+  for (let i = 0; i < count; i++) {
+    const s = document.createElement('div');
+    s.className = 'skeleton-row';
+    el.resultList.appendChild(s);
+  }
+}
+
+function showMessage(text) {
+  el.resultList.innerHTML = `<div class="state-msg">${text}</div>`;
+}
+
+// ====================== FETCH KE WGER (lewat proxy Apps Script Anda) ======================
+async function wgerFetch(path) {
+  if (!CONFIG.API_URL || CONFIG.API_URL.indexOf('http') !== 0) {
+    throw new Error('CONFIG.API_URL di shared.js belum diisi URL deployment Apps Script Anda.');
+  }
+  const url = new URL(CONFIG.API_URL);
+  url.searchParams.set('action', 'wgerProxy');
+  url.searchParams.set('path', path);
+
+  let res;
+  try {
+    res = await fetch(url.toString());
+  } catch (networkErr) {
+    throw new Error('Gagal menghubungi Apps Script Anda (jaringan/URL salah): ' + networkErr.message);
+  }
+  if (!res.ok) throw new Error('Apps Script membalas HTTP ' + res.status);
+
+  const wrapped = await res.json();
+  if (!wrapped.ok) throw new Error(wrapped.error || 'Apps Script/wger membalas error tanpa detail.');
+  return wrapped.data;
+}
+
+// ====================== BAHASA & GERAKAN FAMILIAR ======================
+const CATEGORY_ID_MAP = {
+  'abs': 'Perut',
+  'arms': 'Lengan',
+  'back': 'Punggung',
+  'calves': 'Betis',
+  'chest': 'Dada',
+  'legs': 'Kaki',
+  'shoulders': 'Bahu',
+  'cardio': 'Kardio',
+  'waist': 'Pinggang',
+  'full body': 'Seluruh tubuh'
+};
+
+function translateCategory(name) {
+  if (!name) return '';
+  return CATEGORY_ID_MAP[String(name).toLowerCase().trim()] || name;
+}
+
+function pickTranslation(translations) {
+  if (!translations || !translations.length) return {};
+  const en = translations.find(t => Number(t.language) === LANG_ENGLISH_ID && t.name);
+  return en || translations.find(t => t.name) || translations[0] || {};
+}
+
+async function initLanguage() {
+  try {
+    const data = await wgerFetch('/language/?short_name=id&format=json');
+    const lang = data.results && data.results[0];
+    if (lang && lang.id) LANG_INDONESIAN_ID = lang.id;
+  } catch (err) {
+    console.warn('[wger] bahasa Indonesia tidak tersedia, gunakan fallback English');
+  }
+  languageReady = true;
+}
+
+const familiarNames = [
+  ['push up', 'pushup'],
+  ['squat'],
+  ['plank'],
+  ['pull up', 'pullup'],
+  ['lunge', 'lunges'],
+  ['crunch'],
+  ['deadlift'],
+  ['bench press'],
+  ['bicep curl', 'biceps curl'],
+  ['shoulder press'],
+  ['lat pulldown'],
+  ['leg raise']
+];
+
+async function loadFamiliarExercises() {
+  showSkeleton(6);
+
+  try {
+    const data = await wgerFetch('/featured/');
+
+    const items = (data.results || []).map(exercise => {
+      const t = pickTranslation(exercise.translations || []);
+
+      return {
+        id: exercise.id,
+        name: t.name || 'Tanpa nama',
+        category: translateCategory(
+          exercise.category && exercise.category.name
+        ),
+        image: exercise.images && exercise.images.length
+          ? exercise.images[0].image
+          : null
+      };
+    }).filter(x => x.id && x.name && x.name !== 'Tanpa nama');
+
+    if (!items.length) {
+      showMessage('Belum bisa memuat gerakan familiar dari Wger.');
+      return;
+    }
+
+    el.resultList.innerHTML = '';
+
+    const title = document.createElement('div');
+    title.style.cssText =
+      'font-size:12px;color:var(--muted);margin:4px 0 8px;';
+    title.textContent = 'GERAKAN FAMILIAR';
+    el.resultList.appendChild(title);
+
+    items.forEach((item, i) => {
+      el.resultList.appendChild(makeResultRow(item, i));
+    });
+
+  } catch (err) {
+    console.error('[wger] familiar gagal:', err);
+    showMessage(
+      'Tidak bisa memuat gerakan familiar saat ini.<br>' +
+      '<span style="opacity:0.7;font-size:11.5px;">Detail: ' +
+      escapeHtml(err.message) + '</span>'
+    );
+  }
+}
+
+// ====================== MODE: PENCARIAN ======================
+async function doSearch(query) {
+  if (!query) {
+    loadFamiliarExercises();
+    return;
+  }
+
+  const key = query.toLowerCase();
+  if (searchCache[key]) {
+    renderSearchResults(searchCache[key].items, searchCache[key].suggestion);
+    return;
+  }
+
+  showSkeleton(4);
+
+  try {
+    const data = await wgerFetch(
+      '/exercise/search/?term=' + encodeURIComponent(query) +
+      '&language=english&format=json'
+    );
+
+    const items = (data.suggestions || []).map(s => ({
+      id: s.data && (s.data.base_id || s.data.id),
+      name: s.value || (s.data && s.data.name) || 'Tanpa nama',
+      category: translateCategory(s.data && s.data.category),
+      image: s.data && s.data.image
+    })).filter(x => x.id && x.name && x.name !== 'Tanpa nama');
+
+    const result = {
+      items: items,
+      suggestion: data.suggestion || null
+    };
+
+    searchCache[key] = result;
+    renderSearchResults(result.items, result.suggestion);
+  } catch (err) {
+    console.error('[wger] search gagal:', err);
+    showMessage(
+      'Tidak bisa terhubung ke database gerakan saat ini.<br>' +
+      '<span style="opacity:0.7;font-size:11.5px;">Detail: ' +
+      escapeHtml(err.message) + '</span>'
+    );
+  }
+}
+
+function renderSearchResults(items, suggestion) {
+  el.resultList.innerHTML = '';
+
+  if (suggestion && suggestion.name) {
+    const hint = document.createElement('div');
+    hint.className = 'search-suggestion';
+    hint.innerHTML =
+      'Mungkin maksud Anda: <button type="button">' +
+      escapeHtml(suggestion.name) + '</button>';
+
+    hint.querySelector('button').onclick = () => {
+      el.searchInput.value = suggestion.name;
+      doSearch(suggestion.name);
+    };
+
+    el.resultList.appendChild(hint);
+  }
+
+  if (!items || !items.length) {
+    if (!suggestion) {
+      showMessage(
+        'Tidak ada gerakan yang cocok. Coba "squat", "face pull", ' +
+        '"push up", atau "deadlift".'
+      );
+    }
+    return;
+  }
+
+  items.forEach((item, i) =>
+    el.resultList.appendChild(makeResultRow(item, i))
+  );
+}
+
+// ====================== MODE: JELAJAH KATEGORI ======================
+let browseGroupsCache = null;
+let activeBrowseKey = null;
+
+const TARGET_MUSCLES = [
+  {
+    title: 'Lower Body',
+    items: [
+      ['Glutes', ['glute', 'glutes', 'buttocks']],
+      ['Quads', ['quadriceps', 'quad']],
+      ['Hamstrings', ['hamstring']],
+      ['Calves', ['calf', 'calves']],
+      ['Adductors', ['adductor']],
+      ['Abductors', ['abductor']]
+    ]
+  },
+  {
+    title: 'Upper Body',
+    items: [
+      ['Chest', ['chest', 'pectoralis']],
+      ['Back', ['latissimus dorsi', 'lats', 'back']],
+      ['Shoulders', ['shoulder', 'deltoid']],
+      ['Biceps', ['biceps', 'bicep']],
+      ['Triceps', ['triceps']]
+    ]
+  },
+  {
+    title: 'Core',
+    items: [
+      ['Abs', ['abdominal', 'abdominals', 'abs', 'rectus abdominis']],
+      ['Obliques', ['oblique']],
+      ['Lower Back', ['lower back', 'erector spinae']]
+    ]
+  }
+];
+
+function muscleNameMatches(muscle, aliases) {
+  const names = [muscle.name_en, muscle.name]
+    .filter(Boolean)
+    .map(x => String(x).toLowerCase().trim());
+
+  return aliases.some(alias =>
+    names.some(name => name === alias || name.indexOf(alias) !== -1)
+  );
+}
+
+async function loadCategories() {
+  if (browseGroupsCache) {
+    renderBrowseGroups(browseGroupsCache);
+    return;
+  }
+
+  el.categoryChips.innerHTML =
+    '<div class="state-msg">Memuat kategori…</div>';
+
+  try {
+    const [catData, muscleData] = await Promise.all([
+      wgerFetch('/exercisecategory/?format=json'),
+      wgerFetch('/muscle/?format=json')
+    ]);
+
+    const muscles = muscleData.results || [];
+    const groups = [];
+
+    TARGET_MUSCLES.forEach(group => {
+      const items = [];
+
+      group.items.forEach(([label, aliases]) => {
+        const muscle = muscles.find(m => muscleNameMatches(m, aliases));
+        if (muscle) {
+          items.push({
+            id: muscle.id,
+            label: label,
+            type: 'muscle'
+          });
+        }
+      });
+
+      if (items.length) {
+        groups.push({
+          title: group.title,
+          items: items
+        });
+      }
+    });
+
+    const general = (catData.results || []).map(cat => ({
+      id: cat.id,
+      label: cat.name,
+      type: 'category'
+    }));
+
+    if (general.length) {
+      groups.push({
+        title: 'General Categories',
+        items: general
+      });
+    }
+
+    browseGroupsCache = groups;
+    renderBrowseGroups(groups);
+  } catch (err) {
+    console.error('[wger] loadCategories gagal:', err);
+    el.categoryChips.innerHTML = '';
+    showMessage(
+      'Tidak bisa memuat daftar kategori saat ini.<br>' +
+      '<span style="opacity:0.7;font-size:11.5px;">Detail: ' +
+      escapeHtml(err.message) + '</span>'
+    );
+  }
+}
+
+function renderBrowseGroups(groups) {
+  el.categoryChips.innerHTML = '';
+
+  groups.forEach(group => {
+    const section = document.createElement('div');
+    section.className = 'category-group';
+
+    const title = document.createElement('div');
+    title.className = 'category-title';
+    title.textContent = group.title;
+    section.appendChild(title);
+
+    const items = document.createElement('div');
+    items.className = 'category-items';
+
+    group.items.forEach(item => {
+      const chip = document.createElement('div');
+      const key = item.type + ':' + item.id;
+
+      chip.className =
+        'cat-chip' + (activeBrowseKey === key ? ' active' : '');
+      chip.textContent = item.label;
+
+      chip.onclick = () => {
+        activeBrowseKey = key;
+        renderBrowseGroups(groups);
+
+        if (item.type === 'muscle') {
+          loadExercisesByMuscle(item.id);
+        } else {
+          loadExercisesByCategory(item.id);
+        }
+      };
+
+      items.appendChild(chip);
+    });
+
+    section.appendChild(items);
+    el.categoryChips.appendChild(section);
+  });
+}
+
+function mapExerciseInfo(exercise) {
+  const t = pickTranslation(exercise.translations || []);
+
+  return {
+    id: exercise.id,
+    name: t.name || 'Tanpa nama',
+    category: translateCategory(
+      exercise.category && exercise.category.name
+    ),
+    image:
+      exercise.images && exercise.images.length
+        ? exercise.images[0].image
+        : null
+  };
+}
+
+async function loadExercisesByMuscle(muscleId) {
+  showSkeleton(5);
+
+  try {
+    const data = await wgerFetch(
+      '/exerciseinfo/?muscles=' +
+      encodeURIComponent(muscleId) +
+      '&limit=30&offset=0'
+    );
+
+    const items = (data.results || [])
+      .map(mapExerciseInfo)
+      .filter(x => x.name && x.name !== 'Tanpa nama');
+
+    if (!items.length) {
+      showMessage('Belum ada gerakan untuk target otot ini di Wger.');
+      return;
+    }
+
+    el.resultList.innerHTML = '';
+    items.forEach((item, i) =>
+      el.resultList.appendChild(makeResultRow(item, i))
+    );
+  } catch (err) {
+    console.error('[wger] loadExercisesByMuscle gagal:', err);
+    showMessage(
+      'Tidak bisa memuat gerakan untuk target otot ini.<br>' +
+      '<span style="opacity:0.7;font-size:11.5px;">Detail: ' +
+      escapeHtml(err.message) + '</span>'
+    );
+  }
+}
+
+async function loadExercisesByCategory(categoryId) {
+  showSkeleton(5);
+
+  try {
+    const data = await wgerFetch(
+      '/exerciseinfo/?category=' +
+      encodeURIComponent(categoryId) +
+      '&limit=30&offset=0'
+    );
+
+    const items = (data.results || [])
+      .map(mapExerciseInfo)
+      .filter(x => x.name && x.name !== 'Tanpa nama');
+
+    if (!items.length) {
+      showMessage('Belum ada data untuk kategori ini di Wger.');
+      return;
+    }
+
+    el.resultList.innerHTML = '';
+    items.forEach((item, i) =>
+      el.resultList.appendChild(makeResultRow(item, i))
+    );
+  } catch (err) {
+    console.error('[wger] loadExercisesByCategory gagal:', err);
+    showMessage(
+      'Tidak bisa memuat gerakan untuk kategori ini.<br>' +
+      '<span style="opacity:0.7;font-size:11.5px;">Detail: ' +
+      escapeHtml(err.message) + '</span>'
+    );
+  }
+}
+
+// ====================== BARIS HASIL (dipakai kedua mode) ======================
+function makeResultRow(item, index) {
+  const row = document.createElement('div');
+  row.className = 'result-row';
+  row.style.animationDelay = (index * 40) + 'ms';
+
+  const thumbHtml = item.image
+    ? `<img class="result-thumb" src="${item.image}" alt="" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'result-thumb-placeholder',textContent:'🏋️'}))">`
+    : `<div class="result-thumb-placeholder">🏋️</div>`;
+
+  row.innerHTML = `
+    ${thumbHtml}
+    <div class="result-info">
+      <div class="result-name">${item.name}</div>
+      ${item.category ? `<div class="result-cat">${item.category}</div>` : ''}
+    </div>
+    <div class="result-arrow">›</div>
+  `;
+  row.onclick = () => openDetail(item.id, item.name);
+  return row;
+}
+
+// ====================== DETAIL GERAKAN ======================
+async function openDetail(id, fallbackName) {
+  el.detailSheet.innerHTML = `
+    <button class="detail-close" id="detailCloseBtn">✕</button>
+    <div class="detail-loading">Memuat detail "${fallbackName}"…</div>
+  `;
+  el.detailOverlay.classList.add('open');
+  document.getElementById('detailCloseBtn').onclick = closeDetail;
+
+  if (!id) {
+    el.detailSheet.innerHTML += `<div class="state-msg">Detail tidak tersedia untuk gerakan ini.</div>`;
+    return;
+  }
+
+  try {
+    const data = await wgerFetch('/exerciseinfo/' + id + '/?format=json');
+    const translations = data.translations || [];
+    const t = pickTranslation(translations);
+    const name = t.name || fallbackName;
+    const desc = stripHtml(t.description);
+    const category = translateCategory(data.category && data.category.name);
+    const muscles = (data.muscles || []).map(m => m.name_en || m.name).filter(Boolean);
+    const musclesSecondary = (data.muscles_secondary || []).map(m => m.name_en || m.name).filter(Boolean);
+    const equipment = (data.equipment || []).map(e => e.name).filter(Boolean);
+    const images = data.images || [];
+    const imgUrl = images.length > 0 ? (images[0].image || null) : null;
+
+    const tags = [];
+    if (category) tags.push(category);
+    equipment.forEach(e => tags.push(e));
+
+    el.detailSheet.innerHTML = `
+      <button class="detail-close" id="detailCloseBtn">✕</button>
+      ${imgUrl ? `<img class="detail-img" src="${imgUrl}" alt="" onerror="this.style.display='none'">` : ''}
+      <div class="detail-name">${name}</div>
+      <div class="detail-tags">${tags.map(t => `<span class="detail-tag">${t}</span>`).join('')}</div>
+      ${muscles.length ? `<div class="detail-section-label">Otot utama</div><div class="detail-desc">${muscles.join(', ')}</div>` : ''}
+      ${musclesSecondary.length ? `<div class="detail-section-label">Otot sekunder</div><div class="detail-desc">${musclesSecondary.join(', ')}</div>` : ''}
+      ${desc ? `<div class="detail-section-label">Cara melakukan</div><div class="detail-desc">${desc}</div>` : '<div class="detail-section-label">Cara melakukan</div><div class="detail-desc">Belum ada deskripsi untuk gerakan ini di database.</div>'}
+    `;
+    document.getElementById('detailCloseBtn').onclick = closeDetail;
+  } catch (err) {
+    console.error('[wger] openDetail gagal:', err);
+    el.detailSheet.innerHTML = `
+      <button class="detail-close" id="detailCloseBtn">✕</button>
+      <div class="detail-name">${fallbackName}</div>
+      <div class="state-msg">Tidak bisa memuat detail gerakan ini saat ini.<br><span style="opacity:0.7;font-size:11px;">Detail: ${escapeHtml(err.message)}</span></div>
+    `;
+    document.getElementById('detailCloseBtn').onclick = closeDetail;
+  }
+}
+
+function closeDetail() {
+  el.detailOverlay.classList.remove('open');
+}
+el.detailOverlay.onclick = (e) => { if (e.target === el.detailOverlay) closeDetail(); };
+
+// ====================== TABS ======================
+function setMode(newMode) {
+  mode = newMode;
+  el.tabSearch.classList.toggle('active', mode === 'search');
+  el.tabCategory.classList.toggle('active', mode === 'category');
+  el.categoryChips.style.display = mode === 'category' ? 'flex' : 'none';
+  el.searchInput.style.display = mode === 'search' ? 'block' : 'none';
+
+  if (mode === 'search') {
+    doSearch(el.searchInput.value.trim());
+  } else {
+    loadCategories();
+  }
+}
+el.tabSearch.onclick = () => setMode('search');
+el.tabCategory.onclick = () => setMode('category');
+
+// ====================== EVENTS ======================
+el.searchInput.oninput = () => {
+  clearTimeout(searchTimer);
+  const query = el.searchInput.value.trim();
+  searchTimer = setTimeout(() => doSearch(query), 400);
+};
+
+// ====================== INIT ======================
+(async function initExplore() {
+  await initLanguage();
+  await loadFamiliarExercises();
+})();
+</script>
+</body>
+</html>
