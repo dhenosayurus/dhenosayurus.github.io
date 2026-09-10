@@ -312,6 +312,8 @@
     <a href="index.html" class="back-link" title="Kembali ke input">‹</a>
     <div class="brand">PROGRESS</div>
     <a href="explore.html" class="back-link" title="Jelajah gerakan">📖</a>
+    <a href="motivasi.html" class="back-link" title="Motivasi">✨</a>
+    <a href="riwayat.html" class="back-link" title="Riwayat latihan">🕘</a>
     <button class="refresh-btn" id="refreshBtn" title="Muat ulang data">⟳</button>
   </header>
 
@@ -528,9 +530,16 @@ function showSkeleton() {
 }
 
 // ====================== AGREGASI DATA ======================
+// Baris dengan Tanggal rusak/tidak valid diabaikan — lihat catatan yang
+// sama di riwayat.html.
+const ISO_DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+function isValidDateISO(s) {
+  return typeof s === 'string' && ISO_DATE_RE.test(s);
+}
+
 function aggregate(report, periodDays) {
-  const logs = report.logs || [];
-  const kondisi = report.kondisi || [];
+  const logs = (report.logs || []).filter(r => isValidDateISO(r.tanggal));
+  const kondisi = (report.kondisi || []).filter(r => isValidDateISO(r.tanggal));
   const todayISO = toISO(new Date());
 
   // set tanggal aktif (punya minimal 1 latihan) + jumlah latihan per tanggal

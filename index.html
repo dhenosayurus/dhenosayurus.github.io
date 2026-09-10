@@ -438,6 +438,7 @@
       <a href="dashboard.html" class="dash-link" id="dashLink" title="Lihat progress">📊</a>
       <a href="explore.html" class="dash-link" title="Jelajah gerakan">📖</a>
       <a href="motivasi.html" class="dash-link" title="Motivasi">✨</a>
+      <a href="riwayat.html" class="dash-link" id="riwayatLink" title="Riwayat latihan">🕘</a>
       <div class="sync" id="syncStatus">Memuat…</div>
     </div>
   </header>
@@ -542,6 +543,7 @@ const el = {
   toast: document.getElementById('toast'),
   saveBtn: document.getElementById('saveBtn'),
   dashLink: document.getElementById('dashLink'),
+  riwayatLink: document.getElementById('riwayatLink'),
   partnerBanner: document.getElementById('partnerBanner')
 };
 
@@ -549,6 +551,7 @@ const el = {
 function renderSwitcher() {
   el.switcher.innerHTML = '';
   el.dashLink.href = 'dashboard.html?nama=' + encodeURIComponent(state.nama);
+  el.riwayatLink.href = 'riwayat.html?nama=' + encodeURIComponent(state.nama);
   CONFIG.NAMES.forEach(name => {
     const pill = document.createElement('div');
     pill.className = 'pill' + (state.nama === name ? ' active' : '');
