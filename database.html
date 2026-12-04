@@ -1,0 +1,1233 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Database & Repetisi — Log Latihan</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="theme-color" content="#070B09">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="shared.css">
+<script src="shared.js"></script>
+<style>
+  .action-pill-btn{
+    display:inline-flex;
+    align-items:center;
+    gap:5px;
+    padding:7px 11px;
+    border:1px solid var(--line);
+    border-radius:9px;
+    background:var(--surface);
+    color:var(--text);
+    font-family:inherit;
+    font-size:12px;
+    font-weight:600;
+    cursor:pointer;
+    transition:border-color .18s, background .18s;
+  }
+  .action-pill-btn:hover{ border-color:var(--accent); background:var(--surface-2); }
+
+  .period-row{
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    gap:8px;
+    margin-bottom:14px;
+  }
+  .period-btn{
+    padding:9px 4px;
+    text-align:center;
+    border-radius:9px;
+    border:1px solid var(--line);
+    background:var(--surface);
+    color:var(--muted);
+    font-family:inherit;
+    font-size:12.5px;
+    font-weight:500;
+    cursor:pointer;
+    transition:all .18s;
+  }
+  .period-btn.active{
+    border-color:var(--accent);
+    color:var(--accent);
+    background:var(--accent-soft);
+    font-weight:700;
+  }
+
+  .kpi-grid{
+    display:grid;
+    grid-template-columns:repeat(2,1fr);
+    gap:10px;
+    margin-bottom:14px;
+  }
+  .kpi-card{
+    background:linear-gradient(165deg, var(--surface) 0%, var(--surface-2) 100%);
+    border:1px solid var(--line);
+    border-radius:12px;
+    padding:13px 14px;
+  }
+  .kpi-lbl{ font-size:11.5px; color:var(--muted); margin-bottom:4px; }
+  .kpi-val{
+    font-family:'Bebas Neue', sans-serif;
+    font-size:32px;
+    line-height:1.05;
+    color:var(--text);
+    letter-spacing:0.3px;
+  }
+  .kpi-card.highlight .kpi-val{ color:var(--accent); }
+  .kpi-sub{ font-size:11px; color:var(--muted); margin-top:3px; }
+
+  .duo-strip{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:10px;
+    flex-wrap:wrap;
+    background:var(--surface);
+    border:1px solid var(--line);
+    border-radius:11px;
+    padding:10px 14px;
+    margin-bottom:10px;
+    font-size:12.5px;
+    color:var(--muted);
+  }
+  .duo-strip b{ color:var(--text); }
+  .duo-strip .accent{ color:var(--accent); font-weight:700; }
+
+  .extra-metrics-strip{
+    display:flex;
+    flex-wrap:wrap;
+    gap:8px;
+    margin-bottom:16px;
+  }
+  .extra-metric-pill{
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+    padding:7px 11px;
+    border-radius:10px;
+    border:1px solid var(--line);
+    background:var(--surface);
+    font-size:12px;
+    color:var(--muted);
+  }
+  .extra-metric-pill b{ color:var(--text); }
+
+  .tabs{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:8px;
+    margin-bottom:14px;
+  }
+  .tab-btn{
+    padding:10px 6px;
+    border-radius:10px;
+    border:1px solid var(--line);
+    background:var(--surface);
+    color:var(--muted);
+    font-family:inherit;
+    font-size:12.5px;
+    font-weight:600;
+    cursor:pointer;
+    text-align:center;
+    transition:all .18s;
+  }
+  .tab-btn.active{
+    border-color:var(--accent);
+    background:var(--accent-soft);
+    color:var(--accent);
+  }
+
+  .filter-bar{
+    display:grid;
+    grid-template-columns:1fr;
+    gap:8px;
+    margin-bottom:12px;
+  }
+  .filter-bar input, .filter-bar select{
+    width:100%;
+    background:var(--surface);
+    border:1px solid var(--line);
+    color:var(--text);
+    border-radius:9px;
+    padding:10px 12px;
+    font-family:inherit;
+    font-size:13.5px;
+  }
+  .filter-bar input:focus, .filter-bar select:focus{
+    outline:none;
+    border-color:var(--accent);
+  }
+  .filter-meta{
+    font-size:12px;
+    color:var(--muted);
+    margin-bottom:10px;
+  }
+
+  /* ===== Rekap Gerakan Cards ===== */
+  .ex-grid{
+    display:grid;
+    grid-template-columns:1fr;
+    gap:10px;
+  }
+  .ex-card{
+    background:var(--surface);
+    border:1px solid var(--line);
+    border-radius:12px;
+    padding:13px 14px;
+    cursor:pointer;
+    transition:border-color .18s, transform .15s, background .18s;
+    text-align:left;
+    color:var(--text);
+    font-family:inherit;
+    width:100%;
+  }
+  .ex-card:hover{
+    border-color:var(--accent);
+    background:var(--surface-2);
+    transform:translateY(-1px);
+  }
+  .ex-card-top{
+    display:flex;
+    align-items:flex-start;
+    justify-content:space-between;
+    gap:10px;
+    margin-bottom:8px;
+  }
+  .ex-name{ font-size:15px; font-weight:700; line-height:1.3; }
+  .ex-cat{
+    font-size:10.5px;
+    color:var(--muted);
+    border:1px solid var(--line);
+    border-radius:20px;
+    padding:2px 8px;
+    flex:0 0 auto;
+  }
+  .ex-metrics{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:6px;
+    padding:8px 0;
+    border-top:1px dashed var(--line-soft);
+    border-bottom:1px dashed var(--line-soft);
+    margin-bottom:8px;
+  }
+  .ex-m-val{
+    font-family:'Bebas Neue', sans-serif;
+    font-size:21px;
+    line-height:1.05;
+    color:var(--text);
+  }
+  .ex-m-val.accent{ color:var(--accent); }
+  .ex-m-lbl{ font-size:10.5px; color:var(--muted); }
+  .ex-foot{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:8px;
+    font-size:11.5px;
+    color:var(--muted);
+  }
+  .ex-foot b{ color:var(--text); }
+
+  /* ===== Tabel Spreadsheet ===== */
+  .db-cards-mobile{
+    display:flex;
+    flex-direction:column;
+    gap:8px;
+  }
+  .db-mobile-card{
+    background:var(--surface);
+    border:1px solid var(--line);
+    border-radius:11px;
+    padding:11px 13px;
+  }
+  .db-m-head{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:8px;
+    margin-bottom:6px;
+  }
+  .db-m-title{ font-weight:700; font-size:14px; }
+  .db-m-date{ font-size:11.5px; color:var(--accent); font-weight:600; }
+  .db-m-meta{
+    display:flex;
+    flex-wrap:wrap;
+    gap:6px;
+    align-items:center;
+    font-size:12px;
+    color:var(--muted);
+  }
+  .tag-pill{
+    font-size:11px;
+    padding:2px 8px;
+    border-radius:20px;
+    border:1px solid var(--line);
+    background:var(--surface-2);
+    color:var(--text);
+  }
+  .tag-pill.accent{
+    border-color:var(--accent);
+    background:var(--accent-soft);
+    color:var(--accent);
+  }
+  .tag-pill.rest{ border-color:var(--rest); color:var(--rest); background:var(--rest-soft); }
+  .tag-pill.sakit{ border-color:var(--accent-2); color:var(--accent-2); background:var(--accent-2-soft); }
+
+  .db-note{ font-size:12px; color:var(--muted); margin-top:6px; font-style:italic; }
+  .edit-mini-link{
+    display:inline-block;
+    font-size:11.5px;
+    color:var(--accent);
+    text-decoration:none;
+    font-weight:600;
+    padding:3px 8px;
+    border:1px solid var(--accent);
+    border-radius:7px;
+  }
+  .edit-mini-link:hover{ background:var(--accent-soft); }
+
+  .db-table-wrap{
+    display:none;
+    overflow-x:auto;
+    border:1px solid var(--line);
+    border-radius:12px;
+    background:var(--surface);
+  }
+  table.db-table{
+    width:100%;
+    border-collapse:collapse;
+    font-size:13px;
+  }
+  table.db-table th{
+    text-align:left;
+    font-size:11px;
+    text-transform:uppercase;
+    letter-spacing:0.5px;
+    color:var(--muted);
+    background:var(--surface-2);
+    padding:11px 12px;
+    border-bottom:1px solid var(--line);
+    white-space:nowrap;
+  }
+  table.db-table td{
+    padding:10px 12px;
+    border-bottom:1px solid var(--line-soft);
+    vertical-align:top;
+  }
+  table.db-table tr:last-child td{ border-bottom:none; }
+  table.db-table tr:hover td{ background:var(--surface-2); }
+
+  .load-more-btn{
+    width:100%;
+    margin-top:12px;
+    padding:12px;
+    border-radius:10px;
+    border:1px dashed var(--line);
+    background:transparent;
+    color:var(--muted);
+    font-family:inherit;
+    font-size:13px;
+    cursor:pointer;
+  }
+  .load-more-btn:hover{ border-color:var(--accent); color:var(--accent); }
+
+  /* ===== Modal Detail Gerakan ===== */
+  #exModalOverlay{
+    position:fixed;
+    inset:0;
+    z-index:1000;
+    background:var(--overlay-bg);
+    display:flex;
+    align-items:flex-end;
+    justify-content:center;
+    opacity:0;
+    pointer-events:none;
+    transition:opacity .22s ease;
+  }
+  #exModalOverlay.open{ opacity:1; pointer-events:auto; }
+  .ex-modal{
+    width:100%;
+    max-width:620px;
+    max-height:85vh;
+    overflow-y:auto;
+    background:var(--bg);
+    border:1px solid var(--line);
+    border-bottom:none;
+    border-radius:18px 18px 0 0;
+    padding:18px 18px calc(24px + env(safe-area-inset-bottom));
+    transform:translateY(20px);
+    transition:transform .25s ease;
+  }
+  #exModalOverlay.open .ex-modal{ transform:translateY(0); }
+  .ex-modal-head{
+    display:flex;
+    align-items:flex-start;
+    justify-content:space-between;
+    gap:12px;
+    margin-bottom:14px;
+  }
+  .ex-modal-title{
+    font-family:'Bebas Neue', sans-serif;
+    font-size:28px;
+    line-height:1.05;
+  }
+  .ex-modal-close{
+    width:34px; height:34px;
+    border-radius:50%;
+    border:1px solid var(--line);
+    background:var(--surface);
+    color:var(--text);
+    font-size:15px;
+    cursor:pointer;
+    flex:0 0 auto;
+  }
+  .modal-hist-list{ display:flex; flex-direction:column; gap:8px; margin-top:12px; }
+  .modal-hist-row{
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-start;
+    gap:12px;
+    background:var(--surface);
+    border:1px solid var(--line);
+    border-radius:10px;
+    padding:10px 12px;
+  }
+
+  @media (min-width: 768px){
+    .kpi-grid{ grid-template-columns:repeat(4,1fr); }
+    .filter-bar{ grid-template-columns:2fr 1fr 1fr; }
+    .ex-grid{ grid-template-columns:repeat(2,1fr); }
+    .db-cards-mobile{ display:none; }
+    .db-table-wrap{ display:block; }
+    #exModalOverlay{ align-items:center; padding:24px; }
+    .ex-modal{
+      border-bottom:1px solid var(--line);
+      border-radius:16px;
+      padding:22px 24px;
+    }
+  }
+</style>
+</head>
+<body>
+<div id="app">
+  <header class="topbar">
+    <div class="brand-group">
+      <div class="brand">DATABASE LATIHAN</div>
+      <div class="brand-sub">Isi spreadsheet &amp; total repetisi</div>
+    </div>
+    <div class="topbar-right">
+      <button class="action-pill-btn" id="exportCsvBtn" title="Unduh CSV">📥 CSV</button>
+      <button class="refresh-btn" id="refreshBtn" title="Muat ulang data">⟳</button>
+    </div>
+  </header>
+
+  <div class="switcher" id="namaSwitcher"></div>
+
+  <div class="period-row" id="periodRow"></div>
+
+  <div class="kpi-grid">
+    <div class="kpi-card">
+      <div class="kpi-lbl">📆 Total Sesi</div>
+      <div class="kpi-val" id="kpiSesi">–</div>
+      <div class="kpi-sub">hari aktif</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-lbl">🏋️ Total Entri</div>
+      <div class="kpi-val" id="kpiEntri">–</div>
+      <div class="kpi-sub" id="kpiGerakanSub">– gerakan unik</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-lbl">🧱 Total Set</div>
+      <div class="kpi-val" id="kpiSet">–</div>
+      <div class="kpi-sub">terhitung dari Set×Rep</div>
+    </div>
+    <div class="kpi-card highlight">
+      <div class="kpi-lbl">🔁 Total Repetisi</div>
+      <div class="kpi-val" id="kpiRep">–</div>
+      <div class="kpi-sub">akumulasi repetisi</div>
+    </div>
+  </div>
+
+  <div class="duo-strip" id="duoStrip" style="display:none;"></div>
+  <div class="extra-metrics-strip" id="extraMetricsStrip" style="display:none;"></div>
+
+  <div class="tabs" role="tablist">
+    <button class="tab-btn active" id="tabExercises" role="tab">💪 Rekap Gerakan</button>
+    <button class="tab-btn" id="tabTable" role="tab">📋 Tabel Log</button>
+    <button class="tab-btn" id="tabKondisi" role="tab">🩺 Tabel Kondisi</button>
+  </div>
+
+  <div class="filter-bar">
+    <input type="text" id="searchInput" placeholder="🔍 Cari gerakan, tanggal (2026-...), atau catatan...">
+    <select id="categoryFilter" aria-label="Filter kategori">
+      <option value="">Semua Kategori</option>
+    </select>
+    <select id="sortSelect" aria-label="Urutkan">
+      <option value="sessions">Terbanyak Sesi</option>
+      <option value="reps">Terbanyak Repetisi</option>
+      <option value="recent">Terbaru Dilakukan</option>
+      <option value="name">Nama A–Z</option>
+    </select>
+  </div>
+
+  <div class="filter-meta" id="filterMeta"></div>
+  <div id="viewContent"></div>
+  <button class="load-more-btn" id="loadMoreBtn" style="display:none;">Tampilkan lebih banyak</button>
+
+  <div class="pin-reset-wrap"><a href="#" id="resetPinLink">🔑 Ganti PIN akses</a></div>
+</div>
+
+<div id="exModalOverlay" aria-hidden="true">
+  <div class="ex-modal" id="exModal"></div>
+</div>
+
+<script>
+const PERIODS = [
+  { key: 7, label: '7 Hari' },
+  { key: 30, label: '30 Hari' },
+  { key: 90, label: '90 Hari' },
+  { key: 0, label: 'Semua' }
+];
+const TABLE_PAGE_SIZE = 40;
+
+const params = new URLSearchParams(location.search);
+let currentNama = params.get('nama') || localStorage.getItem('tracker_nama') || CONFIG.NAMES[0];
+if (!CONFIG.NAMES.includes(currentNama)) currentNama = CONFIG.NAMES[0];
+
+let currentPeriod = 0; // default Semua agar langsung terlihat total sepanjang masa
+let currentTab = 'exercises'; // 'exercises' | 'table' | 'kondisi'
+let searchQuery = '';
+let selectedKategori = '';
+let sortBy = 'sessions';
+let tableLimit = TABLE_PAGE_SIZE;
+
+const reportMap = {};
+
+const el = {
+  switcher: document.getElementById('namaSwitcher'),
+  periodRow: document.getElementById('periodRow'),
+  exportCsvBtn: document.getElementById('exportCsvBtn'),
+  refreshBtn: document.getElementById('refreshBtn'),
+  kpiSesi: document.getElementById('kpiSesi'),
+  kpiEntri: document.getElementById('kpiEntri'),
+  kpiGerakanSub: document.getElementById('kpiGerakanSub'),
+  kpiSet: document.getElementById('kpiSet'),
+  kpiRep: document.getElementById('kpiRep'),
+  duoStrip: document.getElementById('duoStrip'),
+  extraMetricsStrip: document.getElementById('extraMetricsStrip'),
+  tabExercises: document.getElementById('tabExercises'),
+  tabTable: document.getElementById('tabTable'),
+  tabKondisi: document.getElementById('tabKondisi'),
+  searchInput: document.getElementById('searchInput'),
+  categoryFilter: document.getElementById('categoryFilter'),
+  sortSelect: document.getElementById('sortSelect'),
+  filterMeta: document.getElementById('filterMeta'),
+  viewContent: document.getElementById('viewContent'),
+  loadMoreBtn: document.getElementById('loadMoreBtn'),
+  exModalOverlay: document.getElementById('exModalOverlay'),
+  exModal: document.getElementById('exModal')
+};
+
+function fmtNum(n) {
+  return Number(n || 0).toLocaleString('id-ID');
+}
+
+function fmtDuration(totalMin) {
+  const mins = Math.round(Number(totalMin || 0));
+  if (mins <= 0) return '0 mnt';
+  if (mins < 60) return `${fmtNum(mins)} mnt`;
+  const h = Math.floor(mins / 60);
+  const rem = mins % 60;
+  return rem > 0 ? `${fmtNum(h)}j ${rem}m` : `${fmtNum(h)} jam`;
+}
+
+function fmtKm(km) {
+  const v = Math.round(Number(km || 0) * 100) / 100;
+  return v.toLocaleString('id-ID', { maximumFractionDigits: 2 }) + ' km';
+}
+
+function formatParsedBadge(parsed) {
+  if (!parsed) return '';
+  if (parsed.totalReps > 0) return `${fmtNum(parsed.totalReps)} rep`;
+  if (parsed.steps > 0) return `${fmtNum(parsed.steps)} langkah`;
+  if (parsed.distanceKm > 0) return fmtKm(parsed.distanceKm);
+  if (parsed.durationMin > 0) return fmtDuration(parsed.durationMin);
+  if (parsed.weightKg > 0) return `${parsed.weightKg.toLocaleString('id-ID')} kg`;
+  if (parsed.isFailure) return 'Failure';
+  return '';
+}
+
+function formatShortDate(iso) {
+  if (!isValidDateISO(iso)) return iso || '–';
+  const d = fromISO(iso);
+  return `${d.getDate()} ${BULAN_SINGKAT[d.getMonth()]} ${d.getFullYear()}`;
+}
+
+function daysAgoText(iso) {
+  if (!isValidDateISO(iso)) return '';
+  const today = toISO(new Date());
+  const diff = Math.round((fromISO(today) - fromISO(iso)) / 86400000);
+  if (diff === 0) return 'Hari ini';
+  if (diff === 1) return 'Kemarin';
+  if (diff < 0) return 'Mendatang';
+  return `${diff} hr lalu`;
+}
+
+function renderSwitcher() {
+  el.switcher.innerHTML = '';
+  CONFIG.NAMES.forEach(name => {
+    const pill = document.createElement('div');
+    pill.className = 'pill' + (currentNama === name ? ' active' : '');
+    pill.textContent = name;
+    pill.onclick = () => {
+      if (currentNama === name) return;
+      currentNama = name;
+      localStorage.setItem('tracker_nama', name);
+      tableLimit = TABLE_PAGE_SIZE;
+      renderSwitcher();
+      renderAppNav('database', () => currentNama);
+      loadAndRender();
+    };
+    el.switcher.appendChild(pill);
+  });
+}
+
+function renderPeriodRow() {
+  el.periodRow.innerHTML = '';
+  PERIODS.forEach(p => {
+    const btn = document.createElement('button');
+    btn.className = 'period-btn' + (currentPeriod === p.key ? ' active' : '');
+    btn.textContent = p.label;
+    btn.onclick = () => {
+      if (currentPeriod === p.key) return;
+      currentPeriod = p.key;
+      tableLimit = TABLE_PAGE_SIZE;
+      renderPeriodRow();
+      renderAll();
+    };
+    el.periodRow.appendChild(btn);
+  });
+}
+
+function showSkeleton() {
+  el.kpiSesi.textContent = '–';
+  el.kpiEntri.textContent = '–';
+  el.kpiSet.textContent = '–';
+  el.kpiRep.textContent = '–';
+  el.viewContent.innerHTML = `
+    <div class="skeleton" style="height:82px;margin-bottom:10px;"></div>
+    <div class="skeleton" style="height:82px;margin-bottom:10px;"></div>
+    <div class="skeleton" style="height:82px;"></div>
+  `;
+  el.loadMoreBtn.style.display = 'none';
+}
+
+async function ensureUserReport(nama, force, onUpdate) {
+  if (!force && reportMap[nama]) return reportMap[nama];
+  const res = await getCachedReport(nama, {
+    force,
+    onUpdate: (fresh) => {
+      reportMap[nama] = fresh;
+      if (onUpdate) onUpdate(fresh);
+    }
+  });
+  if (res && res.ok) reportMap[nama] = res;
+  return res;
+}
+
+async function loadAndRender(forceRefresh) {
+  if (forceRefresh) CONFIG.NAMES.forEach(n => delete reportMap[n]);
+  const activeCached = !forceRefresh && (reportMap[currentNama] || peekCachedReport(currentNama));
+  if (activeCached) reportMap[currentNama] = activeCached;
+  else showSkeleton();
+
+  if (!CONFIG.API_URL || CONFIG.API_URL.indexOf('http') !== 0) {
+    el.viewContent.innerHTML = '<div class="empty-state">CONFIG.API_URL di shared.js belum diisi.</div>';
+    return;
+  }
+
+  const others = CONFIG.NAMES.filter(n => n !== currentNama);
+  const partnerPromises = others.map(n => ensureUserReport(n, forceRefresh, () => {
+    if (reportMap[currentNama]) renderKPIs(getFilteredDataset(reportMap[currentNama]).logs);
+  }).catch(() => null));
+
+  try {
+    await ensureUserReport(currentNama, forceRefresh, (fresh) => {
+      reportMap[currentNama] = fresh;
+      populateCategoryOptions(fresh);
+      renderAll();
+    });
+  } catch (err) {
+    el.viewContent.innerHTML = '<div class="empty-state">Gagal memuat database — cek koneksi internet Anda.</div>';
+    return;
+  }
+
+  if (!reportMap[currentNama]) {
+    el.viewContent.innerHTML = '<div class="empty-state">Data tidak tersedia saat ini.</div>';
+    return;
+  }
+
+  populateCategoryOptions(reportMap[currentNama]);
+  renderAll();
+
+  await Promise.all(partnerPromises);
+  if (reportMap[currentNama]) renderKPIs(getFilteredDataset(reportMap[currentNama]).logs);
+}
+
+function getFilteredDataset(report) {
+  const todayISO = toISO(new Date());
+  const cutoff = currentPeriod > 0 ? addDays(todayISO, -(currentPeriod - 1)) : '';
+  const rawLogs = (report.logs || []).filter(r => isValidDateISO(r.tanggal) && (!cutoff || r.tanggal >= cutoff));
+  const rawKondisi = dedupeKondisi(report.kondisi || []).filter(r => !cutoff || r.tanggal >= cutoff);
+
+  const enrichedLogs = rawLogs.map(r => {
+    const parsed = parseSetRep(r.detail, r.catatan);
+    return {
+      tanggal: r.tanggal,
+      hari: r.hari || hariName(r.tanggal),
+      kategori: r.kategori || findKategori(r.latihan),
+      latihan: r.latihan || '',
+      detail: r.detail || '',
+      catatan: r.catatan || '',
+      parsed
+    };
+  });
+
+  return { logs: enrichedLogs, kondisi: rawKondisi };
+}
+
+function populateCategoryOptions(report) {
+  const prev = selectedKategori;
+  const cats = new Set();
+  (report.logs || []).forEach(r => {
+    if (r.kategori) cats.add(r.kategori);
+  });
+  const sorted = Array.from(cats).sort();
+  el.categoryFilter.innerHTML = '<option value="">Semua Kategori</option>' +
+    sorted.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
+  if (sorted.includes(prev)) el.categoryFilter.value = prev;
+  else selectedKategori = '';
+}
+
+function buildExerciseStats(logs) {
+  const map = {};
+  logs.forEach(item => {
+    const key = item.latihan;
+    if (!key) return;
+    if (!map[key]) {
+      map[key] = {
+        latihan: key,
+        kategori: item.kategori,
+        sessions: 0,
+        datesSet: new Set(),
+        totalSets: 0,
+        totalReps: 0,
+        totalDurationMin: 0,
+        totalDistanceKm: 0,
+        totalSteps: 0,
+        maxWeightKg: 0,
+        failureSessions: 0,
+        timedSessions: 0,
+        lastDate: '',
+        lastDetail: '',
+        history: []
+      };
+    }
+    const entry = map[key];
+    entry.sessions += 1;
+    entry.datesSet.add(item.tanggal);
+    entry.totalSets += item.parsed.sets;
+    entry.totalReps += item.parsed.totalReps;
+    entry.totalDurationMin += item.parsed.durationMin || 0;
+    entry.totalDistanceKm += item.parsed.distanceKm || 0;
+    entry.totalSteps += item.parsed.steps || 0;
+    if ((item.parsed.weightKg || 0) > entry.maxWeightKg) entry.maxWeightKg = item.parsed.weightKg;
+    if (item.parsed.isFailure) entry.failureSessions += 1;
+    if (item.parsed.isTimedOrDistance) entry.timedSessions += 1;
+    if (!entry.lastDate || item.tanggal > entry.lastDate) {
+      entry.lastDate = item.tanggal;
+      entry.lastDetail = item.detail || '';
+    }
+    entry.history.push(item);
+  });
+
+  Object.values(map).forEach(entry => {
+    entry.history.sort((a, b) => (a.tanggal < b.tanggal ? 1 : -1));
+  });
+
+  return Object.values(map);
+}
+
+function renderKPIs(logs) {
+  const activeDates = new Set(logs.map(l => l.tanggal));
+  const uniqueExercises = new Set(logs.map(l => l.latihan).filter(Boolean));
+  let totalSets = 0;
+  let totalReps = 0;
+  let totalDurationMin = 0;
+  let totalDistanceKm = 0;
+  let totalSteps = 0;
+  let maxWeightKg = 0;
+
+  logs.forEach(l => {
+    totalSets += l.parsed.sets;
+    totalReps += l.parsed.totalReps;
+    totalDurationMin += l.parsed.durationMin || 0;
+    totalDistanceKm += l.parsed.distanceKm || 0;
+    totalSteps += l.parsed.steps || 0;
+    if ((l.parsed.weightKg || 0) > maxWeightKg) maxWeightKg = l.parsed.weightKg;
+  });
+
+  el.kpiSesi.textContent = fmtNum(activeDates.size);
+  el.kpiEntri.textContent = fmtNum(logs.length);
+  el.kpiGerakanSub.textContent = `${fmtNum(uniqueExercises.size)} gerakan unik`;
+  el.kpiSet.textContent = fmtNum(totalSets);
+  el.kpiRep.textContent = fmtNum(totalReps);
+
+  if (CONFIG.NAMES.length >= 2 && CONFIG.NAMES.every(n => reportMap[n])) {
+    const parts = CONFIG.NAMES.map(name => {
+      const ds = getFilteredDataset(reportMap[name]);
+      const reps = ds.logs.reduce((sum, l) => sum + l.parsed.totalReps, 0);
+      const sesi = new Set(ds.logs.map(l => l.tanggal)).size;
+      return `<span><b>${escapeHtml(name)}:</b> ${fmtNum(sesi)} sesi · <span class="accent">${fmtNum(reps)} rep</span></span>`;
+    });
+    el.duoStrip.innerHTML = parts.join('');
+    el.duoStrip.style.display = 'flex';
+  } else {
+    el.duoStrip.style.display = 'none';
+  }
+
+  const extraPills = [];
+  if (totalDurationMin > 0) extraPills.push(`<span class="extra-metric-pill">⏱️ Durasi: <b>${escapeHtml(fmtDuration(totalDurationMin))}</b></span>`);
+  if (totalDistanceKm > 0) extraPills.push(`<span class="extra-metric-pill">🏃 Jarak: <b>${escapeHtml(fmtKm(totalDistanceKm))}</b></span>`);
+  if (totalSteps > 0) extraPills.push(`<span class="extra-metric-pill">👣 Langkah: <b>${fmtNum(totalSteps)}</b></span>`);
+  if (maxWeightKg > 0) extraPills.push(`<span class="extra-metric-pill">🏋️ Beban Puncak: <b>${maxWeightKg.toLocaleString('id-ID')} kg</b></span>`);
+
+  if (extraPills.length > 0) {
+    el.extraMetricsStrip.innerHTML = extraPills.join('');
+    el.extraMetricsStrip.style.display = 'flex';
+  } else {
+    el.extraMetricsStrip.style.display = 'none';
+  }
+}
+
+function renderAll() {
+  const report = reportMap[currentNama];
+  if (!report) return;
+
+  const { logs, kondisi } = getFilteredDataset(report);
+  renderKPIs(logs);
+
+  const q = searchQuery.toLowerCase().trim();
+  el.categoryFilter.style.display = currentTab === 'kondisi' ? 'none' : 'block';
+  el.sortSelect.style.display = currentTab === 'kondisi' ? 'none' : 'block';
+
+  if (currentTab === 'exercises') {
+    renderExercisesView(logs, q);
+  } else if (currentTab === 'table') {
+    renderTableView(logs, q);
+  } else {
+    renderKondisiView(kondisi, q);
+  }
+}
+
+function renderExercisesView(logs, q) {
+  el.loadMoreBtn.style.display = 'none';
+  let list = buildExerciseStats(logs);
+
+  if (selectedKategori) {
+    list = list.filter(item => item.kategori === selectedKategori);
+  }
+  if (q) {
+    list = list.filter(item =>
+      item.latihan.toLowerCase().includes(q) ||
+      item.kategori.toLowerCase().includes(q)
+    );
+  }
+
+  list.sort((a, b) => {
+    if (sortBy === 'reps') {
+      return (b.totalReps - a.totalReps) ||
+        (b.totalSteps - a.totalSteps) ||
+        (b.totalDistanceKm - a.totalDistanceKm) ||
+        (b.totalDurationMin - a.totalDurationMin) ||
+        (b.sessions - a.sessions);
+    }
+    if (sortBy === 'recent') return (b.lastDate > a.lastDate ? 1 : b.lastDate < a.lastDate ? -1 : 0);
+    if (sortBy === 'name') return a.latihan.localeCompare(b.latihan);
+    return (b.sessions - a.sessions) || (b.totalReps - a.totalReps);
+  });
+
+  el.filterMeta.textContent = `${fmtNum(list.length)} jenis gerakan ditemukan — ketuk kartu untuk melihat riwayat & progresi set×rep`;
+
+  if (list.length === 0) {
+    el.viewContent.innerHTML = '<div class="empty-state">Tidak ada gerakan yang sesuai filter pada periode ini.</div>';
+    return;
+  }
+
+  function cardPrimaryMetric(item) {
+    if (item.totalReps > 0) return { val: fmtNum(item.totalReps), lbl: 'Total Repetisi' };
+    if (item.totalSteps > 0) return { val: fmtNum(item.totalSteps), lbl: 'Total Langkah' };
+    if (item.totalDistanceKm > 0) return { val: fmtKm(item.totalDistanceKm), lbl: 'Total Jarak' };
+    if (item.totalDurationMin > 0) return { val: fmtDuration(item.totalDurationMin), lbl: 'Total Durasi' };
+    if (item.maxWeightKg > 0) return { val: `${item.maxWeightKg.toLocaleString('id-ID')} kg`, lbl: 'Beban Maks' };
+    if (item.failureSessions > 0) return { val: 'Failure', lbl: 'Mode Set' };
+    if (item.lastDetail) return { val: item.lastDetail, lbl: 'Detail Terakhir' };
+    return { val: '–', lbl: 'Mode' };
+  }
+
+  const grid = document.createElement('div');
+  grid.className = 'ex-grid';
+  list.forEach(item => {
+    const pm = cardPrimaryMetric(item);
+    const card = document.createElement('button');
+    card.type = 'button';
+    card.className = 'ex-card';
+    card.innerHTML = `
+      <div class="ex-card-top">
+        <div class="ex-name">${escapeHtml(item.latihan)}</div>
+        <span class="ex-cat">${escapeHtml(item.kategori)}</span>
+      </div>
+      <div class="ex-metrics">
+        <div>
+          <div class="ex-m-val">${fmtNum(item.sessions)}×</div>
+          <div class="ex-m-lbl">Dilakukan</div>
+        </div>
+        <div>
+          <div class="ex-m-val">${fmtNum(item.totalSets)}</div>
+          <div class="ex-m-lbl">Total Set</div>
+        </div>
+        <div>
+          <div class="ex-m-val accent">${escapeHtml(pm.val)}</div>
+          <div class="ex-m-lbl">${escapeHtml(pm.lbl)}</div>
+        </div>
+      </div>
+      <div class="ex-foot">
+        <span>Terakhir: <b>${escapeHtml(daysAgoText(item.lastDate))}</b> (${escapeHtml(formatShortDate(item.lastDate))})</span>
+        <span>${item.maxWeightKg > 0 ? `Beban <b>${item.maxWeightKg.toLocaleString('id-ID')} kg</b>` : (item.lastDetail ? `<b>${escapeHtml(item.lastDetail)}</b>` : 'Tanpa detail')}</span>
+      </div>
+    `;
+    card.onclick = () => openExerciseModal(item);
+    grid.appendChild(card);
+  });
+
+  el.viewContent.innerHTML = '';
+  el.viewContent.appendChild(grid);
+}
+
+function getFilteredLogRows(logs, q) {
+  let rows = logs.slice();
+  if (selectedKategori) rows = rows.filter(r => r.kategori === selectedKategori);
+  if (q) {
+    rows = rows.filter(r =>
+      r.latihan.toLowerCase().includes(q) ||
+      r.kategori.toLowerCase().includes(q) ||
+      r.tanggal.includes(q) ||
+      r.detail.toLowerCase().includes(q) ||
+      r.catatan.toLowerCase().includes(q)
+    );
+  }
+  rows.sort((a, b) => {
+    if (sortBy === 'reps') return (b.parsed.totalReps - a.parsed.totalReps) || (b.tanggal > a.tanggal ? 1 : -1);
+    if (sortBy === 'name') return a.latihan.localeCompare(b.latihan) || (b.tanggal > a.tanggal ? 1 : -1);
+    return b.tanggal > a.tanggal ? 1 : b.tanggal < a.tanggal ? -1 : 0;
+  });
+  return rows;
+}
+
+function renderTableView(logs, q) {
+  const rows = getFilteredLogRows(logs, q);
+  const shown = rows.slice(0, tableLimit);
+
+  el.filterMeta.textContent = `Menampilkan ${fmtNum(shown.length)} dari ${fmtNum(rows.length)} baris tab "Log"`;
+
+  if (rows.length === 0) {
+    el.viewContent.innerHTML = '<div class="empty-state">Tidak ada catatan di tabel Log untuk filter ini.</div>';
+    el.loadMoreBtn.style.display = 'none';
+    return;
+  }
+
+  const mobileHtml = `<div class="db-cards-mobile">${shown.map(r => {
+    const editHref = `index.html?tanggal=${encodeURIComponent(r.tanggal)}&nama=${encodeURIComponent(currentNama)}`;
+    const badge = formatParsedBadge(r.parsed);
+    const repTag = badge ? `<span class="tag-pill accent">${escapeHtml(badge)}</span>` : '';
+    return `
+      <div class="db-mobile-card">
+        <div class="db-m-head">
+          <div class="db-m-title">${escapeHtml(r.latihan)}</div>
+          <div class="db-m-date">${escapeHtml(formatShortDate(r.tanggal))}</div>
+        </div>
+        <div class="db-m-meta">
+          <span class="tag-pill">${escapeHtml(r.kategori)}</span>
+          ${r.detail ? `<span class="tag-pill">${escapeHtml(r.detail)}</span>` : ''}
+          ${repTag}
+          <a href="${editHref}" class="edit-mini-link">Edit</a>
+        </div>
+        ${r.catatan ? `<div class="db-note">"${escapeHtml(r.catatan)}"</div>` : ''}
+      </div>
+    `;
+  }).join('')}</div>`;
+
+  const tableHtml = `
+    <div class="db-table-wrap">
+      <table class="db-table">
+        <thead>
+          <tr>
+            <th>Tanggal</th>
+            <th>Kategori</th>
+            <th>Latihan</th>
+            <th>Set × Rep</th>
+            <th>Volume / Metrik</th>
+            <th>Catatan</th>
+            <th>Aksi</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${shown.map(r => {
+            const editHref = `index.html?tanggal=${encodeURIComponent(r.tanggal)}&nama=${encodeURIComponent(currentNama)}`;
+            const badge = formatParsedBadge(r.parsed);
+            return `
+              <tr>
+                <td style="white-space:nowrap;"><b>${escapeHtml(r.tanggal)}</b><br><span style="font-size:11px;color:var(--muted);">${escapeHtml(r.hari)}</span></td>
+                <td><span class="tag-pill">${escapeHtml(r.kategori)}</span></td>
+                <td><b>${escapeHtml(r.latihan)}</b></td>
+                <td>${r.detail ? escapeHtml(r.detail) : '<span style="color:var(--muted)">–</span>'}</td>
+                <td>${badge ? `<span class="tag-pill accent">${escapeHtml(badge)}</span>` : '<span style="color:var(--muted)">–</span>'}</td>
+                <td style="max-width:220px;color:var(--muted);">${r.catatan ? escapeHtml(r.catatan) : '–'}</td>
+                <td><a href="${editHref}" class="edit-mini-link">Edit</a></td>
+              </tr>
+            `;
+          }).join('')}
+        </tbody>
+      </table>
+    </div>
+  `;
+
+  el.viewContent.innerHTML = mobileHtml + tableHtml;
+  el.loadMoreBtn.style.display = rows.length > shown.length ? 'block' : 'none';
+}
+
+function renderKondisiView(kondisi, q) {
+  let rows = kondisi.slice();
+  if (q) {
+    rows = rows.filter(r =>
+      r.tanggal.includes(q) ||
+      (r.catatan || '').toLowerCase().includes(q) ||
+      (r.restDay && 'rest day'.includes(q)) ||
+      (r.sakit && 'sakit'.includes(q)) ||
+      (r.alasanLainnya && 'alasan lainnya'.includes(q))
+    );
+  }
+  rows.sort((a, b) => (a.tanggal < b.tanggal ? 1 : -1));
+
+  const shown = rows.slice(0, tableLimit);
+  el.filterMeta.textContent = `Menampilkan ${fmtNum(shown.length)} dari ${fmtNum(rows.length)} baris tab "Kondisi"`;
+
+  if (rows.length === 0) {
+    el.viewContent.innerHTML = '<div class="empty-state">Belum ada catatan Kondisi pada periode ini.</div>';
+    el.loadMoreBtn.style.display = 'none';
+    return;
+  }
+
+  function statusBadges(r) {
+    const tags = [];
+    if (r.restDay === true || r.restDay === 'TRUE') tags.push('<span class="tag-pill rest">Rest Day</span>');
+    if (r.sakit === true || r.sakit === 'TRUE') tags.push('<span class="tag-pill sakit">Sakit</span>');
+    if (r.alasanLainnya === true || r.alasanLainnya === 'TRUE') tags.push('<span class="tag-pill">Alasan Lainnya</span>');
+    return tags.length ? tags.join(' ') : '<span style="color:var(--muted)">Catatan harian</span>';
+  }
+
+  const mobileHtml = `<div class="db-cards-mobile">${shown.map(r => {
+    const editHref = `index.html?tanggal=${encodeURIComponent(r.tanggal)}&nama=${encodeURIComponent(currentNama)}`;
+    return `
+      <div class="db-mobile-card">
+        <div class="db-m-head">
+          <div class="db-m-date">${escapeHtml(formatShortDate(r.tanggal))}</div>
+          <a href="${editHref}" class="edit-mini-link">Edit</a>
+        </div>
+        <div class="db-m-meta">${statusBadges(r)}</div>
+        ${r.catatan ? `<div class="db-note">"${escapeHtml(r.catatan)}"</div>` : ''}
+      </div>
+    `;
+  }).join('')}</div>`;
+
+  const tableHtml = `
+    <div class="db-table-wrap">
+      <table class="db-table">
+        <thead>
+          <tr>
+            <th>Tanggal</th>
+            <th>Status</th>
+            <th>Catatan Harian</th>
+            <th>Aksi</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${shown.map(r => {
+            const editHref = `index.html?tanggal=${encodeURIComponent(r.tanggal)}&nama=${encodeURIComponent(currentNama)}`;
+            return `
+              <tr>
+                <td style="white-space:nowrap;"><b>${escapeHtml(r.tanggal)}</b><br><span style="font-size:11px;color:var(--muted);">${escapeHtml(r.hari || hariName(r.tanggal))}</span></td>
+                <td>${statusBadges(r)}</td>
+                <td style="color:var(--muted);">${r.catatan ? escapeHtml(r.catatan) : '–'}</td>
+                <td><a href="${editHref}" class="edit-mini-link">Edit</a></td>
+              </tr>
+            `;
+          }).join('')}
+        </tbody>
+      </table>
+    </div>
+  `;
+
+  el.viewContent.innerHTML = mobileHtml + tableHtml;
+  el.loadMoreBtn.style.display = rows.length > shown.length ? 'block' : 'none';
+}
+
+function openExerciseModal(item) {
+  const subParts = [escapeHtml(item.kategori), `${fmtNum(item.sessions)}× dilakukan`, `${fmtNum(item.totalSets)} set`];
+  if (item.totalReps > 0) subParts.push(`<b style="color:var(--accent);">${fmtNum(item.totalReps)} repetisi</b>`);
+  if (item.totalSteps > 0) subParts.push(`<b style="color:var(--accent);">${fmtNum(item.totalSteps)} langkah</b>`);
+  if (item.totalDistanceKm > 0) subParts.push(`<b style="color:var(--accent);">${escapeHtml(fmtKm(item.totalDistanceKm))}</b>`);
+  if (item.totalDurationMin > 0) subParts.push(`<b style="color:var(--accent);">${escapeHtml(fmtDuration(item.totalDurationMin))}</b>`);
+  if (item.maxWeightKg > 0) subParts.push(`maks <b>${item.maxWeightKg.toLocaleString('id-ID')} kg</b>`);
+
+  el.exModal.innerHTML = `
+    <div class="ex-modal-head">
+      <div>
+        <div class="ex-modal-title">${escapeHtml(item.latihan)}</div>
+        <div style="font-size:12px;color:var(--muted);">${subParts.join(' · ')}</div>
+      </div>
+      <button class="ex-modal-close" id="closeExModalBtn" aria-label="Tutup">✕</button>
+    </div>
+    <div class="modal-hist-list">
+      ${item.history.map(h => {
+        const editHref = `index.html?tanggal=${encodeURIComponent(h.tanggal)}&nama=${encodeURIComponent(currentNama)}`;
+        const badge = formatParsedBadge(h.parsed);
+        return `
+          <div class="modal-hist-row">
+            <div>
+              <div style="font-weight:700;font-size:13.5px;">${escapeHtml(formatShortDate(h.tanggal))} <span style="font-weight:400;color:var(--muted);font-size:12px;">(${escapeHtml(daysAgoText(h.tanggal))})</span></div>
+              <div style="margin-top:4px;display:flex;gap:6px;flex-wrap:wrap;">
+                ${h.detail ? `<span class="tag-pill">${escapeHtml(h.detail)}</span>` : '<span style="font-size:11.5px;color:var(--muted);">Tanpa detail</span>'}
+                ${badge ? `<span class="tag-pill accent">${escapeHtml(badge)}</span>` : ''}
+              </div>
+              ${h.catatan ? `<div class="db-note">"${escapeHtml(h.catatan)}"</div>` : ''}
+            </div>
+            <a href="${editHref}" class="edit-mini-link">Edit</a>
+          </div>
+        `;
+      }).join('')}
+    </div>
+  `;
+  el.exModalOverlay.classList.add('open');
+  el.exModalOverlay.setAttribute('aria-hidden', 'false');
+  document.getElementById('closeExModalBtn').onclick = closeExerciseModal;
+}
+
+function closeExerciseModal() {
+  el.exModalOverlay.classList.remove('open');
+  el.exModalOverlay.setAttribute('aria-hidden', 'true');
+}
+el.exModalOverlay.onclick = (e) => { if (e.target === el.exModalOverlay) closeExerciseModal(); };
+onPageEvent(document, 'keydown', (e) => { if (e.key === 'Escape') closeExerciseModal(); });
+
+function csvSafeCell(val) {
+  let s = String(val == null ? '' : val);
+  if (/^[=+\-@]/.test(s)) s = "'" + s;
+  return '"' + s.replace(/"/g, '""') + '"';
+}
+
+function exportCsv() {
+  const report = reportMap[currentNama];
+  if (!report) { showToast('Data belum dimuat'); return; }
+  const { logs } = getFilteredDataset(report);
+  const rows = getFilteredLogRows(logs, searchQuery.toLowerCase().trim());
+  if (!rows.length) { showToast('Tidak ada baris untuk diexport'); return; }
+
+  const header = ['Tanggal', 'Hari', 'Nama', 'Kategori', 'Latihan', 'Detail (Set x Rep)', 'Total Set', 'Total Repetisi', 'Durasi (Menit)', 'Jarak (km)', 'Langkah', 'Beban (kg)', 'Catatan'];
+  const lines = [header.map(csvSafeCell).join(',')];
+  rows.forEach(r => {
+    lines.push([
+      r.tanggal,
+      r.hari,
+      currentNama,
+      r.kategori,
+      r.latihan,
+      r.detail,
+      r.parsed.sets,
+      r.parsed.totalReps,
+      r.parsed.durationMin || 0,
+      r.parsed.distanceKm || 0,
+      r.parsed.steps || 0,
+      r.parsed.weightKg || 0,
+      r.catatan
+    ].map(csvSafeCell).join(','));
+  });
+
+  const blob = new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `log-latihan-${currentNama.toLowerCase()}-${toISO(new Date())}.csv`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+  showToast(`CSV diunduh (${rows.length} baris)`);
+}
+
+function setTab(tab) {
+  currentTab = tab;
+  tableLimit = TABLE_PAGE_SIZE;
+  el.tabExercises.classList.toggle('active', tab === 'exercises');
+  el.tabTable.classList.toggle('active', tab === 'table');
+  el.tabKondisi.classList.toggle('active', tab === 'kondisi');
+  renderAll();
+}
+
+el.tabExercises.onclick = () => setTab('exercises');
+el.tabTable.onclick = () => setTab('table');
+el.tabKondisi.onclick = () => setTab('kondisi');
+
+let searchTimer = null;
+el.searchInput.oninput = () => {
+  clearTimeout(searchTimer);
+  searchTimer = setTimeout(() => {
+    searchQuery = el.searchInput.value.trim();
+    tableLimit = TABLE_PAGE_SIZE;
+    renderAll();
+  }, 200);
+};
+el.categoryFilter.onchange = () => {
+  selectedKategori = el.categoryFilter.value;
+  tableLimit = TABLE_PAGE_SIZE;
+  renderAll();
+};
+el.sortSelect.onchange = () => {
+  sortBy = el.sortSelect.value;
+  renderAll();
+};
+el.loadMoreBtn.onclick = () => {
+  tableLimit += TABLE_PAGE_SIZE;
+  renderAll();
+};
+el.exportCsvBtn.onclick = exportCsv;
+el.refreshBtn.onclick = () => {
+  el.refreshBtn.classList.add('spinning');
+  loadAndRender(true).finally(() => {
+    setTimeout(() => el.refreshBtn.classList.remove('spinning'), 400);
+  });
+};
+document.getElementById('resetPinLink').onclick = (ev) => { ev.preventDefault(); resetAccessKey(); };
+
+initGate(() => {
+  renderAppNav('database', () => currentNama);
+  renderSwitcher();
+  renderPeriodRow();
+  loadAndRender(false);
+});
+</script>
+</body>
+</html>

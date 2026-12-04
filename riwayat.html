@@ -6,148 +6,183 @@
 <title>Riwayat — Log Latihan</title>
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-192.png">
-<meta name="theme-color" content="#14201B">
+<meta name="theme-color" content="#070B09">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-<!--
-  Halaman ini pakai shared.js (sama seperti index.html/dashboard.html) dan
-  IKUT lewat layar kunci (PIN) — karena ini menampilkan riwayat latihan
-  Anda sendiri (data pribadi lewat action=report yang sudah dilindungi PIN
-  di Code.gs), bukan data publik seperti explore.html/motivasi.html.
-  Tidak ada perubahan backend sama sekali — halaman ini murni menyusun
-  ulang data yang sudah dikirim endpoint "report" jadi tampilan riwayat.
--->
+<link rel="stylesheet" href="shared.css">
 <script src="shared.js"></script>
 <style>
-  :root{
-    --bg:#14201B;
-    --surface:#1C2B23;
-    --surface-2:#20312A;
-    --line:#3A4A40;
-    --text:#EDEAE0;
-    --muted:#8FA396;
-    --accent:#D9A441;
-    --accent-2:#B5533C;
-  }
-  *{box-sizing:border-box;}
-  html,body{margin:0;padding:0;}
-  body{
-    background:var(--bg);
-    color:var(--text);
-    font-family:'IBM Plex Sans', system-ui, sans-serif;
-    -webkit-tap-highlight-color:transparent;
-  }
-  #app{ max-width:560px; margin:0 auto; padding:0 16px 48px; min-height:100vh; }
-
-  header.topbar{
-    display:flex; align-items:center; justify-content:space-between;
-    padding:18px 0 8px; gap:10px;
-  }
-  .back-link{
-    display:flex; align-items:center; justify-content:center;
-    width:34px;height:34px; border:1px solid var(--line); border-radius:8px;
-    text-decoration:none; color:var(--text); font-size:16px; flex:0 0 auto;
-  }
-  .brand{ font-family:'Bebas Neue', sans-serif; letter-spacing:0.5px; font-size:24px; flex:1; }
-  .refresh-btn{
-    width:34px;height:34px; border:1px solid var(--line); border-radius:8px;
-    background:var(--surface); color:var(--muted); font-size:15px; cursor:pointer;
-    transition:transform .4s ease;
-  }
-  .refresh-btn.spinning{ animation:spin .7s linear; }
-  @keyframes spin{ from{transform:rotate(0deg);} to{transform:rotate(360deg);} }
-
-  .switcher{ display:flex; gap:8px; margin:6px 0 16px; }
-  .pill{
-    flex:1; text-align:center; padding:10px 0; border-radius:8px; border:1px solid var(--line);
-    background:var(--surface); color:var(--muted); font-weight:600; font-size:14px; cursor:pointer;
-  }
-  .pill.active{ border-color:var(--accent); color:var(--bg); background:var(--accent); }
-
-  /* ===== Kartu "Latihan Terakhir" ===== */
   .last-card{
     background:linear-gradient(165deg, var(--surface) 0%, var(--surface-2) 100%);
-    border:1px solid var(--line); border-radius:14px; padding:18px; margin-bottom:18px;
+    border:1px solid var(--line);
+    border-radius:14px;
+    padding:18px;
+    margin-bottom:16px;
   }
-  .last-label{ font-size:11px; text-transform:uppercase; letter-spacing:0.8px; color:var(--accent); font-weight:600; margin-bottom:8px; }
-  .last-when{ font-family:'Bebas Neue', sans-serif; font-size:26px; line-height:1.1; margin-bottom:4px; }
+  .last-head{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:10px;
+    margin-bottom:6px;
+  }
+  .last-label{ font-size:11px; text-transform:uppercase; letter-spacing:0.8px; color:var(--accent); font-weight:700; }
+  .last-when{ font-family:'Bebas Neue', sans-serif; font-size:28px; line-height:1.05; margin-bottom:2px; }
   .last-date{ font-size:12.5px; color:var(--muted); margin-bottom:12px; }
   .last-pills{ display:flex; flex-wrap:wrap; gap:6px; }
   .pill-ex{
-    font-size:12px; padding:5px 11px; border-radius:20px;
-    background:rgba(217,164,65,0.14); border:1px solid var(--accent); color:var(--accent);
+    font-size:12px; padding:5px 10px; border-radius:20px;
+    background:var(--accent-soft); border:1px solid var(--accent); color:var(--accent);
   }
+  .pill-ex small{ opacity:0.9; color:var(--text); margin-left:3px; }
   .pill-rest{
-    font-size:12px; padding:5px 11px; border-radius:20px;
-    background:rgba(61,90,107,0.25); border:1px solid #3d5a6b; color:#9fc3d6;
+    font-size:12px; padding:5px 10px; border-radius:20px;
+    background:var(--rest-soft); border:1px solid var(--rest); color:var(--rest);
   }
   .pill-sick{
-    font-size:12px; padding:5px 11px; border-radius:20px;
-    background:rgba(181,83,60,0.16); border:1px solid var(--accent-2); color:var(--accent-2);
+    font-size:12px; padding:5px 10px; border-radius:20px;
+    background:var(--accent-2-soft); border:1px solid var(--accent-2); color:var(--accent-2);
+  }
+  .pill-other{
+    font-size:12px; padding:5px 10px; border-radius:20px;
+    background:var(--surface-2); border:1px solid var(--line); color:var(--muted);
   }
 
-  .search-wrap{ margin:0 0 16px; }
+  .search-wrap{ margin:0 0 12px; }
   .search-wrap input{
     width:100%; background:var(--surface); border:1px solid var(--line); color:var(--text);
-    border-radius:9px; padding:12px 13px; font-family:inherit; font-size:13.5px;
+    border-radius:10px; padding:12px 13px; font-family:inherit; font-size:13.5px;
   }
   .search-wrap input:focus{ outline:none; border-color:var(--accent); }
 
+  .filter-chips{
+    display:flex;
+    flex-wrap:wrap;
+    gap:7px;
+    margin-bottom:14px;
+  }
+  .f-chip{
+    padding:7px 12px;
+    border-radius:20px;
+    border:1px solid var(--line);
+    background:var(--surface);
+    color:var(--muted);
+    font-family:inherit;
+    font-size:12px;
+    font-weight:600;
+    cursor:pointer;
+  }
+  .f-chip.active{
+    border-color:var(--accent);
+    background:var(--accent-soft);
+    color:var(--accent);
+  }
+
   .search-hit-card{
-    background:rgba(217,164,65,0.08); border:1px solid var(--accent); border-radius:10px;
+    background:var(--accent-soft); border:1px solid var(--accent); border-radius:10px;
     padding:12px 14px; margin-bottom:14px; font-size:13px; line-height:1.6;
   }
   .search-hit-card b{ color:var(--accent); }
 
-  .section-label{
-    font-size:11.5px; color:var(--muted); text-transform:uppercase; letter-spacing:0.5px;
+  .list-header-row{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:8px;
     margin:6px 0 10px;
   }
+  .section-label{
+    font-size:11.5px; color:var(--muted); text-transform:uppercase; letter-spacing:0.5px;
+  }
+  .mini-link{
+    font-size:12px; color:var(--accent); text-decoration:none; font-weight:600;
+  }
+  .mini-link:hover{ text-decoration:underline; }
 
-  .hist-list{ display:flex; flex-direction:column; gap:8px; }
+  .hist-list{
+    display:grid;
+    grid-template-columns:1fr;
+    gap:10px;
+  }
   .hist-row{
     display:flex; gap:12px;
-    background:var(--surface); border:1px solid var(--line); border-radius:10px;
-    padding:12px 14px;
+    background:var(--surface); border:1px solid var(--line); border-radius:12px;
+    padding:13px 14px;
     opacity:0; transform:translateY(6px);
-    animation:rowIn .3s ease forwards;
+    animation:rowIn .28s ease forwards;
   }
   @keyframes rowIn{ to{ opacity:1; transform:translateY(0); } }
-  .hist-date-col{ flex:0 0 auto; width:44px; text-align:center; }
-  .hist-daynum{ font-family:'Bebas Neue', sans-serif; font-size:22px; color:var(--accent); line-height:1; }
-  .hist-monthyear{ font-size:9.5px; color:var(--muted); margin-top:2px; }
+  .hist-date-col{ flex:0 0 auto; width:46px; text-align:center; }
+  .hist-daynum{ font-family:'Bebas Neue', sans-serif; font-size:24px; color:var(--accent); line-height:1; }
+  .hist-monthyear{ font-size:10px; color:var(--muted); margin-top:2px; }
   .hist-content{ flex:1; min-width:0; }
-  .hist-dayname{ font-size:12.5px; color:var(--muted); margin-bottom:6px; }
+  .hist-head{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:8px;
+    margin-bottom:7px;
+  }
+  .hist-dayname{ font-size:12.5px; color:var(--muted); }
   .hist-dayname b{ color:var(--text); }
-  .hist-pills{ display:flex; flex-wrap:wrap; gap:6px; }
-  .hist-note{ font-size:12px; color:var(--muted); margin-top:6px; font-style:italic; }
+  .edit-link{
+    font-size:11.5px;
+    color:var(--accent);
+    text-decoration:none;
+    font-weight:600;
+    padding:2px 8px;
+    border:1px solid var(--accent);
+    border-radius:7px;
+    flex:0 0 auto;
+  }
+  .edit-link:hover{ background:var(--accent-soft); }
 
-  .state-msg{ text-align:center; color:var(--muted); font-size:13px; padding:36px 14px; line-height:1.6; }
+  .hist-pills{ display:flex; flex-wrap:wrap; gap:6px; }
+  .hist-ex-notes{
+    margin-top:8px;
+    display:flex;
+    flex-direction:column;
+    gap:3px;
+  }
+  .hist-ex-note{ font-size:11.5px; color:var(--muted); }
+  .hist-ex-note b{ color:var(--text); font-weight:600; }
+  .hist-note{ font-size:12px; color:var(--muted); margin-top:7px; font-style:italic; }
+
   .skeleton-row{
-    height:64px; border-radius:10px; margin-bottom:8px;
+    height:72px; border-radius:11px; margin-bottom:8px;
     background:linear-gradient(90deg, var(--surface) 25%, var(--surface-2) 50%, var(--surface) 75%);
     background-size:200% 100%; animation:shimmer 1.4s infinite;
   }
-  @keyframes shimmer{ 0%{background-position:200% 0;} 100%{background-position:-200% 0;} }
-
   .load-more-btn{
-    width:100%; margin-top:12px; padding:12px; border-radius:9px; border:1px dashed var(--line);
+    width:100%; margin-top:14px; padding:12px; border-radius:10px; border:1px dashed var(--line);
     background:transparent; color:var(--muted); font-family:inherit; font-size:13px; cursor:pointer;
+  }
+  .load-more-btn:hover{ border-color:var(--accent); color:var(--accent); }
+
+  @media (min-width: 860px){
+    .hist-list{ grid-template-columns:repeat(2, 1fr); }
   }
 </style>
 </head>
 <body>
 <div id="app">
   <header class="topbar">
-    <a href="index.html" class="back-link" title="Kembali ke input">‹</a>
-    <div class="brand">RIWAYAT</div>
-    <button class="refresh-btn" id="refreshBtn" title="Muat ulang data">⟳</button>
+    <div class="brand-group">
+      <div class="brand">RIWAYAT</div>
+      <div class="brand-sub">Jejak latihan &amp; catatan harian</div>
+    </div>
+    <div class="topbar-right">
+      <button class="refresh-btn" id="refreshBtn" title="Muat ulang data">⟳</button>
+    </div>
   </header>
 
   <div class="switcher" id="namaSwitcher"></div>
 
   <div class="last-card">
-    <div class="last-label">Latihan terakhir</div>
+    <div class="last-head">
+      <div class="last-label">Latihan terakhir</div>
+      <a href="#" class="mini-link" id="lastEditLink" style="display:none;">Edit →</a>
+    </div>
     <div class="last-when" id="lastWhen">–</div>
     <div class="last-date" id="lastDate">Memuat…</div>
     <div class="last-pills" id="lastPills"></div>
@@ -158,21 +193,35 @@
   </div>
   <div id="searchHit"></div>
 
-  <div class="section-label" id="listLabel">Semua riwayat</div>
+  <div class="filter-chips" id="filterChips"></div>
+
+  <div class="list-header-row">
+    <div class="section-label" id="listLabel">Semua riwayat</div>
+    <a href="database.html" class="mini-link" id="dbShortcut">Lihat total repetisi →</a>
+  </div>
   <div class="hist-list" id="histList"></div>
   <button class="load-more-btn" id="loadMoreBtn" style="display:none;">Tampilkan lebih banyak</button>
+
+  <div class="pin-reset-wrap"><a href="#" id="resetPinLink">🔑 Ganti PIN akses</a></div>
 </div>
 
 <script>
-// ====================== STATE ======================
 const params = new URLSearchParams(location.search);
-let currentNama = params.get('nama') || CONFIG.NAMES[0];
+let currentNama = params.get('nama') || localStorage.getItem('tracker_nama') || CONFIG.NAMES[0];
 if (!CONFIG.NAMES.includes(currentNama)) currentNama = CONFIG.NAMES[0];
 
 const PAGE_SIZE = 20;
 let visibleCount = PAGE_SIZE;
 let searchQuery = '';
-const reportCache = {}; // { [nama]: {logs, kondisi} } — 1x fetch per nama per kunjungan
+let activeFilter = 'all'; // 'all' | 'workout' | 'kondisi' | 'notes'
+const reportCache = {};
+
+const FILTERS = [
+  { id: 'all', label: 'Semua' },
+  { id: 'workout', label: '🏋️ Ada Latihan' },
+  { id: 'kondisi', label: '🛌 Rest / Sakit' },
+  { id: 'notes', label: '📝 Ada Catatan' }
+];
 
 const el = {
   switcher: document.getElementById('namaSwitcher'),
@@ -180,16 +229,19 @@ const el = {
   lastWhen: document.getElementById('lastWhen'),
   lastDate: document.getElementById('lastDate'),
   lastPills: document.getElementById('lastPills'),
+  lastEditLink: document.getElementById('lastEditLink'),
   searchInput: document.getElementById('searchInput'),
   searchHit: document.getElementById('searchHit'),
+  filterChips: document.getElementById('filterChips'),
   listLabel: document.getElementById('listLabel'),
+  dbShortcut: document.getElementById('dbShortcut'),
   histList: document.getElementById('histList'),
   loadMoreBtn: document.getElementById('loadMoreBtn')
 };
 
-// ====================== RENDER: SWITCHER ======================
 function renderSwitcher() {
   el.switcher.innerHTML = '';
+  el.dbShortcut.href = 'database.html?nama=' + encodeURIComponent(currentNama);
   CONFIG.NAMES.forEach(name => {
     const pill = document.createElement('div');
     pill.className = 'pill' + (currentNama === name ? ' active' : '');
@@ -197,17 +249,37 @@ function renderSwitcher() {
     pill.onclick = () => {
       if (currentNama === name) return;
       currentNama = name;
+      localStorage.setItem('tracker_nama', name);
       visibleCount = PAGE_SIZE;
       renderSwitcher();
-      loadAndRender();
+      renderAppNav('riwayat', () => currentNama);
+      loadAndRender(false);
     };
     el.switcher.appendChild(pill);
   });
 }
 
-// ====================== FETCH (1x per nama, di-cache) ======================
+function renderFilterChips() {
+  el.filterChips.innerHTML = '';
+  FILTERS.forEach(f => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'f-chip' + (activeFilter === f.id ? ' active' : '');
+    btn.textContent = f.label;
+    btn.onclick = () => {
+      activeFilter = f.id;
+      visibleCount = PAGE_SIZE;
+      renderFilterChips();
+      if (reportCache[currentNama]) renderAll(reportCache[currentNama]);
+    };
+    el.filterChips.appendChild(btn);
+  });
+}
+
 async function loadAndRender(forceRefresh) {
   if (forceRefresh) delete reportCache[currentNama];
+  const cachedMem = !forceRefresh && (reportCache[currentNama] || peekCachedReport(currentNama));
+  if (cachedMem) reportCache[currentNama] = cachedMem;
 
   if (!reportCache[currentNama]) {
     showSkeleton();
@@ -215,11 +287,20 @@ async function loadAndRender(forceRefresh) {
       el.lastDate.textContent = 'Belum terhubung ke spreadsheet.';
       return;
     }
-    try {
-      const res = await apiGet({ action: 'report', nama: currentNama });
-      if (!res.ok) { el.lastDate.textContent = 'Gagal memuat data.'; return; }
-      reportCache[currentNama] = res;
-    } catch (err) {
+  }
+
+  try {
+    const res = await getCachedReport(currentNama, {
+      force: forceRefresh,
+      onUpdate: (fresh) => {
+        reportCache[currentNama] = fresh;
+        renderAll(fresh);
+      }
+    });
+    if (!res || !res.ok) { el.lastDate.textContent = 'Gagal memuat data.'; return; }
+    reportCache[currentNama] = res;
+  } catch (err) {
+    if (!reportCache[currentNama]) {
       el.lastDate.textContent = 'Gagal memuat — cek koneksi.';
       return;
     }
@@ -232,8 +313,9 @@ function showSkeleton() {
   el.lastWhen.textContent = '–';
   el.lastDate.textContent = 'Memuat…';
   el.lastPills.innerHTML = '';
+  el.lastEditLink.style.display = 'none';
   el.histList.innerHTML = '';
-  for (let i = 0; i < 5; i++) {
+  for (let i = 0; i < 4; i++) {
     const s = document.createElement('div');
     s.className = 'skeleton-row';
     el.histList.appendChild(s);
@@ -241,26 +323,21 @@ function showSkeleton() {
   el.loadMoreBtn.style.display = 'none';
 }
 
-// ====================== SUSUN DATA (gabung Log + Kondisi per tanggal) ======================
-// Baris dengan Tanggal rusak/tidak valid (mis. sisa data lama, atau diedit
-// manual di spreadsheet) diabaikan di sini — supaya satu baris rusak tidak
-// bikin seluruh riwayat kena "NaN"/"undefined". Cek ISO_DATE_RE di bawah.
-const ISO_DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
-function isValidDateISO(s) {
-  return typeof s === 'string' && ISO_DATE_RE.test(s);
-}
-
 function buildDayMap(report) {
   const logs = (report.logs || []).filter(r => isValidDateISO(r.tanggal));
-  const kondisi = (report.kondisi || []).filter(r => isValidDateISO(r.tanggal));
-  const dayMap = {}; // { tanggal: { latihan: [...], kondisi: {...} } }
+  const kondisi = dedupeKondisi(report.kondisi || []);
+  const dayMap = {};
 
   logs.forEach(r => {
-    if (!dayMap[r.tanggal]) dayMap[r.tanggal] = { latihan: [], kondisi: null };
-    dayMap[r.tanggal].latihan.push(r.latihan);
+    if (!dayMap[r.tanggal]) dayMap[r.tanggal] = { items: [], kondisi: null };
+    dayMap[r.tanggal].items.push({
+      latihan: r.latihan,
+      detail: r.detail || '',
+      catatan: r.catatan || ''
+    });
   });
   kondisi.forEach(r => {
-    if (!dayMap[r.tanggal]) dayMap[r.tanggal] = { latihan: [], kondisi: null };
+    if (!dayMap[r.tanggal]) dayMap[r.tanggal] = { items: [], kondisi: null };
     dayMap[r.tanggal].kondisi = r;
   });
 
@@ -276,7 +353,7 @@ function daysAgoLabel(dateISO) {
   const diff = Math.round((fromISO(today) - fromISO(dateISO)) / 86400000);
   if (diff === 0) return 'Hari ini';
   if (diff === 1) return 'Kemarin';
-  if (diff < 0) return 'Nanti'; // jaga-jaga kalau ada data masa depan
+  if (diff < 0) return 'Nanti';
   return diff + ' hari yang lalu';
 }
 
@@ -285,45 +362,46 @@ function formatFullDate(dateISO) {
   return `${HARI_NAMES[d.getDay()]}, ${d.getDate()} ${BULAN_NAMES[d.getMonth()]} ${d.getFullYear()}`;
 }
 
-// ====================== RENDER: KARTU "LATIHAN TERAKHIR" ======================
 function renderLastWorkout(dayMap) {
-  const activeDates = Object.keys(dayMap).filter(d => dayMap[d].latihan.length > 0).sort((a, b) => (a < b ? 1 : -1));
+  const activeDates = Object.keys(dayMap).filter(d => dayMap[d].items.length > 0).sort((a, b) => (a < b ? 1 : -1));
   if (activeDates.length === 0) {
     el.lastWhen.textContent = 'Belum ada';
     el.lastDate.textContent = 'Belum ada latihan tercatat sama sekali.';
     el.lastPills.innerHTML = '';
+    el.lastEditLink.style.display = 'none';
     return;
   }
   const lastDate = activeDates[0];
   const info = dayMap[lastDate];
   el.lastWhen.textContent = daysAgoLabel(lastDate);
   el.lastDate.textContent = formatFullDate(lastDate);
+  el.lastEditLink.href = `index.html?tanggal=${encodeURIComponent(lastDate)}&nama=${encodeURIComponent(currentNama)}`;
+  el.lastEditLink.style.display = 'inline-block';
+
   el.lastPills.innerHTML = '';
-  info.latihan.forEach(name => {
+  info.items.forEach(item => {
     const span = document.createElement('span');
     span.className = 'pill-ex';
-    span.textContent = name;
+    span.innerHTML = escapeHtml(item.latihan) + (item.detail ? `<small>(${escapeHtml(item.detail)})</small>` : '');
     el.lastPills.appendChild(span);
   });
 }
 
-// ====================== RENDER: PENCARIAN "KAPAN TERAKHIR SAYA..." ======================
 function renderSearchHit(dayMap, query) {
   el.searchHit.innerHTML = '';
   if (!query) return;
 
   const q = query.toLowerCase();
   const dates = sortedDatesDesc(dayMap);
-  const foundNames = new Set();
   let hitDate = null;
   let hitNames = [];
 
   for (const d of dates) {
-    const matches = dayMap[d].latihan.filter(n => n.toLowerCase().includes(q));
-    matches.forEach(n => foundNames.add(n));
+    const matches = dayMap[d].items.filter(it => it.latihan.toLowerCase().includes(q)).map(it => it.latihan);
     if (matches.length > 0 && hitDate === null) {
       hitDate = d;
       hitNames = matches;
+      break;
     }
   }
 
@@ -335,27 +413,36 @@ function renderSearchHit(dayMap, query) {
   el.searchHit.innerHTML = `
     <div class="search-hit-card">
       Terakhir kali <b>${hitNames.map(escapeHtml).join(', ')}</b><br>
-      ${daysAgoLabel(hitDate)} — ${formatFullDate(hitDate)}
+      ${escapeHtml(daysAgoLabel(hitDate))} — ${escapeHtml(formatFullDate(hitDate))}
     </div>
   `;
 }
 
-function escapeHtml(str) {
-  const d = document.createElement('div');
-  d.textContent = str;
-  return d.innerHTML;
+function matchesFilter(info) {
+  const k = info.kondisi;
+  const hasRestOrSick = k && (k.restDay === true || k.restDay === 'TRUE' || k.sakit === true || k.sakit === 'TRUE' || k.alasanLainnya === true || k.alasanLainnya === 'TRUE');
+  const hasNotes = (k && k.catatan) || info.items.some(it => it.catatan);
+
+  if (activeFilter === 'workout') return info.items.length > 0;
+  if (activeFilter === 'kondisi') return !!hasRestOrSick;
+  if (activeFilter === 'notes') return !!hasNotes;
+  return true;
 }
 
-// ====================== RENDER: DAFTAR RIWAYAT ======================
 function renderHistList(dayMap, query) {
   const q = query.toLowerCase().trim();
-  let dates = sortedDatesDesc(dayMap);
-  if (q) dates = dates.filter(d => dayMap[d].latihan.some(n => n.toLowerCase().includes(q)));
+  let dates = sortedDatesDesc(dayMap).filter(d => matchesFilter(dayMap[d]));
+  if (q) {
+    dates = dates.filter(d =>
+      dayMap[d].items.some(it => it.latihan.toLowerCase().includes(q) || it.catatan.toLowerCase().includes(q)) ||
+      (dayMap[d].kondisi && (dayMap[d].kondisi.catatan || '').toLowerCase().includes(q))
+    );
+  }
 
-  el.listLabel.textContent = q ? `Hari dengan "${query}"` : 'Semua riwayat';
+  el.listLabel.textContent = q ? `Hasil untuk "${query}" (${dates.length})` : `Semua riwayat (${dates.length})`;
 
   if (dates.length === 0) {
-    el.histList.innerHTML = '<div class="state-msg">Belum ada riwayat untuk ditampilkan.</div>';
+    el.histList.innerHTML = '<div class="state-msg">Belum ada riwayat yang cocok dengan filter ini.</div>';
     el.loadMoreBtn.style.display = 'none';
     return;
   }
@@ -371,15 +458,27 @@ function makeHistRow(dateISO, info, index) {
   const d = fromISO(dateISO);
   const row = document.createElement('div');
   row.className = 'hist-row';
-  row.style.animationDelay = (index * 30) + 'ms';
+  row.style.animationDelay = (Math.min(index, 12) * 25) + 'ms';
 
-  const pillsHtml = info.latihan.length > 0
-    ? info.latihan.map(n => `<span class="pill-ex">${escapeHtml(n)}</span>`).join('')
-    : (info.kondisi && info.kondisi.restDay ? '<span class="pill-rest">Rest Day</span>' : '')
-      + (info.kondisi && info.kondisi.sakit ? '<span class="pill-sick">Sakit</span>' : '')
-      + (info.latihan.length === 0 && !(info.kondisi && (info.kondisi.restDay || info.kondisi.sakit)) ? '<span class="hist-note">Tidak ada catatan latihan</span>' : '');
+  const k = info.kondisi;
+  let pillsHtml = '';
+  if (info.items.length > 0) {
+    pillsHtml = info.items.map(it =>
+      `<span class="pill-ex">${escapeHtml(it.latihan)}${it.detail ? `<small>(${escapeHtml(it.detail)})</small>` : ''}</span>`
+    ).join('');
+  } else if (k) {
+    if (k.restDay === true || k.restDay === 'TRUE') pillsHtml += '<span class="pill-rest">Rest Day</span>';
+    if (k.sakit === true || k.sakit === 'TRUE') pillsHtml += '<span class="pill-sick">Sakit</span>';
+    if (k.alasanLainnya === true || k.alasanLainnya === 'TRUE') pillsHtml += '<span class="pill-other">Alasan Lainnya</span>';
+  }
+  if (!pillsHtml) pillsHtml = '<span class="hist-note">Tidak ada catatan latihan</span>';
 
-  const catatan = info.kondisi && info.kondisi.catatan ? `<div class="hist-note">"${escapeHtml(info.kondisi.catatan)}"</div>` : '';
+  const exNotes = info.items.filter(it => it.catatan).map(it =>
+    `<div class="hist-ex-note"><b>${escapeHtml(it.latihan)}:</b> ${escapeHtml(it.catatan)}</div>`
+  ).join('');
+
+  const catatan = k && k.catatan ? `<div class="hist-note">"${escapeHtml(k.catatan)}"</div>` : '';
+  const editHref = `index.html?tanggal=${encodeURIComponent(dateISO)}&nama=${encodeURIComponent(currentNama)}`;
 
   row.innerHTML = `
     <div class="hist-date-col">
@@ -387,15 +486,18 @@ function makeHistRow(dateISO, info, index) {
       <div class="hist-monthyear">${BULAN_SINGKAT[d.getMonth()]} ${d.getFullYear()}</div>
     </div>
     <div class="hist-content">
-      <div class="hist-dayname"><b>${HARI_NAMES[d.getDay()]}</b> · ${daysAgoLabel(dateISO)}</div>
+      <div class="hist-head">
+        <div class="hist-dayname"><b>${HARI_NAMES[d.getDay()]}</b> · ${escapeHtml(daysAgoLabel(dateISO))}</div>
+        <a href="${editHref}" class="edit-link">Edit</a>
+      </div>
       <div class="hist-pills">${pillsHtml}</div>
+      ${exNotes ? `<div class="hist-ex-notes">${exNotes}</div>` : ''}
       ${catatan}
     </div>
   `;
   return row;
 }
 
-// ====================== RENDER: SEMUA ======================
 function renderAll(report) {
   const dayMap = buildDayMap(report);
   renderLastWorkout(dayMap);
@@ -403,7 +505,6 @@ function renderAll(report) {
   renderHistList(dayMap, searchQuery);
 }
 
-// ====================== EVENTS ======================
 let searchTimer = null;
 el.searchInput.oninput = () => {
   clearTimeout(searchTimer);
@@ -411,7 +512,7 @@ el.searchInput.oninput = () => {
     searchQuery = el.searchInput.value.trim();
     visibleCount = PAGE_SIZE;
     if (reportCache[currentNama]) renderAll(reportCache[currentNama]);
-  }, 300);
+  }, 250);
 };
 
 el.loadMoreBtn.onclick = () => {
@@ -426,10 +527,13 @@ el.refreshBtn.onclick = () => {
   });
 };
 
-// ====================== INIT ======================
+document.getElementById('resetPinLink').onclick = (ev) => { ev.preventDefault(); resetAccessKey(); };
+
 initGate(() => {
+  renderAppNav('riwayat', () => currentNama);
   renderSwitcher();
-  loadAndRender();
+  renderFilterChips();
+  loadAndRender(false);
 });
 </script>
 </body>

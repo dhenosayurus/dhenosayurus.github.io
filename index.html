@@ -6,88 +6,45 @@
 <title>Log Latihan</title>
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-192.png">
-<meta name="theme-color" content="#14201B">
+<meta name="theme-color" content="#070B09">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="shared.css">
 <script src="shared.js"></script>
 <style>
-  :root{
-    --bg:#14201B;
-    --surface:#1C2B23;
-    --surface-2:#20312A;
-    --line:#3A4A40;
-    --text:#EDEAE0;
-    --muted:#8FA396;
-    --accent:#D9A441;
-    --accent-2:#B5533C;
-  }
-  *{box-sizing:border-box;}
-  html,body{margin:0;padding:0;}
-  body{
-    background:var(--bg);
-    color:var(--text);
-    font-family:'IBM Plex Sans', system-ui, sans-serif;
-    -webkit-tap-highlight-color:transparent;
-  }
-  #app{
-    max-width:520px;
-    margin:0 auto;
-    padding:0 16px 110px;
-    min-height:100vh;
-  }
-  header.topbar{
-    display:flex;
-    align-items:center;
-    justify-content:space-between;
-    padding:18px 0 8px;
-  }
-  .topbar-right{
-    display:flex;
-    align-items:center;
-    gap:10px;
-  }
-  .dash-link{
-    display:flex;
-    align-items:center;
-    justify-content:center;
-    width:34px;height:34px;
-    border:1px solid var(--line);
-    border-radius:8px;
-    text-decoration:none;
-    font-size:16px;
-  }
-  .brand{
-    font-family:'Bebas Neue', sans-serif;
-    letter-spacing:0.5px;
-    font-size:26px;
-    color:var(--text);
-  }
   .sync{
     font-size:12px;
     color:var(--muted);
     padding:5px 10px;
     border:1px solid var(--line);
     border-radius:20px;
+    background:var(--surface);
     transition:border-color .2s, color .2s;
+    white-space:nowrap;
   }
   .sync.saving{color:var(--accent);border-color:var(--accent);}
-  .sync.ok{color:#8fbf9a;border-color:#3a5a44;}
-  .sync.err{color:var(--accent-2);border-color:var(--accent-2);}
+  .sync.ok{color:var(--ok);border-color:var(--ok);background:var(--ok-soft);}
+  .sync.err{color:var(--accent-2);border-color:var(--accent-2);background:var(--accent-2-soft);}
 
-  .partner-banner{
+  .partner-banner,.draft-banner{
     display:flex;
     align-items:center;
     gap:10px;
-    background:rgba(217,164,65,0.1);
+    background:var(--accent-soft);
     border:1px solid var(--accent);
-    border-radius:9px;
+    border-radius:11px;
     padding:11px 12px;
-    margin-top:8px;
+    margin-bottom:12px;
     font-size:13px;
     line-height:1.45;
   }
+  .draft-banner{
+    background:var(--accent-2-soft);
+    border-color:var(--accent-2);
+    flex-wrap:wrap;
+  }
   .partner-banner-icon{ font-size:18px; flex:0 0 auto; }
-  .partner-banner-text{ flex:1; color:var(--text); }
+  .partner-banner-text{ flex:1; color:var(--text); min-width:180px; }
   .partner-banner-close{
     flex:0 0 auto;
     background:transparent;
@@ -95,116 +52,183 @@
     color:var(--muted);
     font-size:15px;
     cursor:pointer;
-    padding:2px 4px;
+    padding:2px 6px;
   }
-
-  .switcher{
+  .draft-actions{
     display:flex;
-    gap:8px;
-    margin:6px 0 18px;
+    gap:6px;
+    flex:0 0 auto;
   }
-  .pill{
-    flex:1;
-    text-align:center;
-    padding:10px 0;
-    border-radius:8px;
+  .draft-btn{
+    padding:6px 10px;
+    border-radius:7px;
     border:1px solid var(--line);
     background:var(--surface);
-    color:var(--muted);
+    color:var(--text);
+    font-family:inherit;
+    font-size:12px;
     font-weight:600;
-    font-size:14px;
     cursor:pointer;
   }
-  .pill.active{
-    border-color:var(--accent);
-    color:var(--bg);
+  .draft-btn.primary{
     background:var(--accent);
+    border-color:var(--accent);
+    color:#070B09;
   }
 
+  .layout-grid{
+    display:grid;
+    grid-template-columns:1fr;
+    gap:16px;
+  }
+
+  .date-card{
+    background:linear-gradient(165deg, var(--surface) 0%, var(--surface-2) 100%);
+    border:1px solid var(--line);
+    border-radius:14px;
+    padding:14px;
+    margin-bottom:12px;
+  }
   .datebar{
     display:flex;
     align-items:center;
     justify-content:space-between;
     gap:10px;
-    padding:10px 0 2px;
   }
-  .datebar button{
-    background:var(--surface);
+  .datebar button.nav-day-btn{
+    background:var(--surface-2);
     border:1px solid var(--line);
     color:var(--text);
     font-size:20px;
     width:42px;
     height:42px;
-    border-radius:8px;
+    border-radius:10px;
     cursor:pointer;
     line-height:1;
+    transition:border-color .18s;
   }
+  .datebar button.nav-day-btn:hover{ border-color:var(--accent); }
   .datebar-center{
     flex:1;
     display:flex;
-    align-items:baseline;
+    align-items:center;
     justify-content:center;
-    gap:14px;
+    gap:12px;
   }
   .hero-date{
     font-family:'Bebas Neue', sans-serif;
-    font-size:64px;
-    line-height:1;
+    font-size:58px;
+    line-height:0.95;
     color:var(--accent);
   }
-  .hero-sub{font-size:14px;color:var(--muted);}
-  .hero-sub div:first-child{color:var(--text);font-weight:600;font-size:16px;}
+  .hero-sub{font-size:13.5px;color:var(--muted);}
+  .hero-sub div:first-child{color:var(--text);font-weight:700;font-size:16px;}
+  .date-controls-row{
+    display:flex;
+    gap:8px;
+    margin-top:10px;
+  }
   .date-input{
-    display:block;
-    width:100%;
-    margin-top:8px;
-    background:var(--surface);
+    flex:1;
+    background:var(--surface-2);
     border:1px solid var(--line);
     color:var(--text);
     border-radius:8px;
-    padding:8px;
+    padding:8px 10px;
     font-family:inherit;
-    color-scheme:dark;
+    font-size:13px;
+  }
+  .today-btn{
+    padding:8px 12px;
+    border-radius:8px;
+    border:1px solid var(--accent);
+    background:var(--accent-soft);
+    color:var(--accent);
+    font-family:inherit;
+    font-size:12.5px;
+    font-weight:700;
+    cursor:pointer;
+    white-space:nowrap;
   }
 
   .stats{
-    display:flex;
+    display:grid;
+    grid-template-columns:1fr 1fr;
     gap:10px;
-    margin:16px 0 6px;
+    margin-bottom:12px;
   }
   .stat-chip{
-    flex:1;
     background:var(--surface);
     border:1px solid var(--line);
-    border-radius:8px;
+    border-radius:11px;
     padding:10px 12px;
-    font-size:13px;
+    font-size:12.5px;
     color:var(--muted);
   }
-  .stat-chip b{display:block;color:var(--text);font-size:18px;font-weight:700;}
+  .stat-chip b{display:block;color:var(--text);font-size:19px;font-weight:700;margin-top:2px;}
 
+  .quick-tools{
+    display:grid;
+    grid-template-columns:1fr;
+    gap:10px;
+    margin-bottom:12px;
+  }
   .copy-btn{
     width:100%;
-    margin:14px 0 4px;
     padding:11px;
-    background:transparent;
+    background:var(--surface);
     border:1px dashed var(--line);
-    color:var(--muted);
-    border-radius:8px;
+    color:var(--text);
+    border-radius:10px;
     font-family:inherit;
     font-size:13px;
+    font-weight:600;
     cursor:pointer;
+    transition:border-color .18s, color .18s;
   }
-  .copy-btn:active{border-color:var(--accent);color:var(--accent);}
+  .copy-btn:hover,.copy-btn:active{border-color:var(--accent);color:var(--accent);}
 
-  .search-wrap{ margin:14px 0 4px; }
+  .preset-wrap{
+    background:var(--surface);
+    border:1px solid var(--line);
+    border-radius:12px;
+    padding:11px 12px;
+  }
+  .preset-title{
+    font-size:11px;
+    text-transform:uppercase;
+    letter-spacing:0.6px;
+    color:var(--muted);
+    margin-bottom:8px;
+    font-weight:600;
+  }
+  .preset-row{
+    display:flex;
+    flex-wrap:wrap;
+    gap:6px;
+  }
+  .preset-btn{
+    padding:7px 10px;
+    border-radius:20px;
+    border:1px solid var(--line);
+    background:var(--surface-2);
+    color:var(--text);
+    font-family:inherit;
+    font-size:12px;
+    font-weight:500;
+    cursor:pointer;
+    transition:border-color .18s, background .18s;
+  }
+  .preset-btn:hover{ border-color:var(--accent); background:var(--accent-soft); color:var(--accent); }
+
+  .search-wrap{ margin-bottom:12px; }
   .search-wrap input{
     width:100%;
     background:var(--surface);
     border:1px solid var(--line);
     color:var(--text);
-    border-radius:8px;
-    padding:11px 12px;
+    border-radius:10px;
+    padding:11px 13px;
     font-family:inherit;
     font-size:13.5px;
   }
@@ -220,16 +244,16 @@
     background:var(--surface-2);
     border:1px solid var(--line);
     color:var(--text);
-    border-radius:6px;
+    border-radius:8px;
     padding:9px 10px;
     font-family:inherit;
     font-size:13px;
   }
   .custom-input-row button{
     background:var(--accent);
-    color:var(--bg);
+    color:#070B09;
     border:none;
-    border-radius:6px;
+    border-radius:8px;
     padding:0 16px;
     font-weight:700;
     font-size:13px;
@@ -237,44 +261,29 @@
     font-family:inherit;
   }
 
-  .section{
-    border-top:1px solid var(--line);
-    padding:18px 0 4px;
-  }
-  .section-title{
-    display:flex;
-    align-items:center;
-    gap:10px;
-    font-weight:600;
-    font-size:15px;
-  }
-  .section-title .bar{
-    width:4px;
-    height:16px;
-    border-radius:2px;
-    background:var(--accent);
-  }
   .section.alert .section-title .bar{background:var(--accent-2);}
 
   .chip-grid{
     display:flex;
     flex-wrap:wrap;
     gap:8px;
-    margin:12px 0 6px;
+    margin:10px 0 6px;
   }
   .chip{
-    display:flex;
+    display:inline-flex;
     align-items:center;
     gap:8px;
-    padding:10px 12px;
+    padding:9px 12px;
     border:1px solid var(--line);
-    border-radius:7px;
+    border-radius:9px;
     background:var(--surface);
     color:var(--text);
     font-size:13.5px;
     cursor:pointer;
     user-select:none;
+    transition:border-color .16s, background .16s;
   }
+  .chip:hover{ border-color:var(--accent); }
   .chip .box{
     width:16px;height:16px;
     border:1.5px solid var(--muted);
@@ -284,7 +293,7 @@
   }
   .chip.active{
     border-color:var(--accent);
-    background:rgba(217,164,65,0.14);
+    background:var(--accent-soft);
   }
   .chip.active .box{background:var(--accent);border-color:var(--accent);}
   .chip.active .box::after{
@@ -292,68 +301,97 @@
     position:absolute;
     left:4px;top:1px;
     width:4px;height:8px;
-    border:solid var(--bg);
+    border:solid #070B09;
     border-width:0 2px 2px 0;
     transform:rotate(40deg);
   }
   .section.alert .chip.active{
     border-color:var(--accent-2);
-    background:rgba(181,83,60,0.16);
+    background:var(--accent-2-soft);
   }
   .section.alert .chip.active .box{background:var(--accent-2);border-color:var(--accent-2);}
+  .section.alert .chip.active .box::after{border-color:#FFFFFF;}
 
   .chip-more{
     border-style:dashed;
     color:var(--muted);
     background:transparent;
   }
+  .chip-del{
+    margin-left:2px;
+    padding:0 4px;
+    border:none;
+    background:transparent;
+    color:var(--muted);
+    font-size:14px;
+    line-height:1;
+    cursor:pointer;
+  }
+  .chip-del:hover{ color:var(--accent-2); }
+
   .extra-wrap{
     display:none;
     flex-wrap:wrap;
     gap:8px;
-    margin:0 0 10px;
+    margin:6px 0 10px;
     padding:10px;
     border:1px dashed var(--line);
-    border-radius:8px;
-    background:rgba(255,255,255,0.02);
+    border-radius:10px;
+    background:var(--surface-2);
   }
   .extra-wrap.open{display:flex;}
   .extra-wrap .chip{font-size:12.5px;padding:8px 10px;}
 
   .notes{
-    border-top:1px solid var(--line);
-    padding:18px 0 8px;
+    border-top:1px solid var(--line-soft);
+    padding:16px 0 8px;
   }
   .notes label{
     display:block;
     font-size:13px;
     color:var(--muted);
-    margin:10px 0 6px;
+    margin:0 0 6px;
   }
   .notes textarea{
     width:100%;
     background:var(--surface);
     border:1px solid var(--line);
     color:var(--text);
-    border-radius:8px;
-    padding:10px;
+    border-radius:10px;
+    padding:10px 12px;
     font-family:inherit;
     font-size:14px;
     resize:vertical;
   }
 
-  .detail-list{margin-top:12px;}
+  .detail-list{margin-top:10px;}
   .detail-row{
     border:1px solid var(--line);
-    border-radius:8px;
-    padding:10px;
+    border-radius:10px;
+    padding:11px;
     margin-bottom:8px;
     background:var(--surface);
+  }
+  .detail-row-head{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:8px;
+    margin-bottom:8px;
   }
   .detail-row-title{
     font-weight:600;
     font-size:13.5px;
-    margin-bottom:8px;
+  }
+  .detail-last-hint{
+    font-size:11px;
+    color:var(--accent);
+    background:var(--accent-soft);
+    border:1px solid var(--accent);
+    border-radius:20px;
+    padding:2px 8px;
+    cursor:pointer;
+    font-family:inherit;
   }
   .detail-row-inputs{
     display:flex;
@@ -366,170 +404,184 @@
     background:var(--surface-2);
     border:1px solid var(--line);
     color:var(--text);
-    border-radius:6px;
-    padding:8px;
+    border-radius:7px;
+    padding:8px 10px;
     font-family:inherit;
     font-size:13px;
   }
-  .toast{
-    position:fixed;
-    left:50%;
-    bottom:24px;
-    transform:translateX(-50%);
-    background:var(--surface-2);
-    border:1px solid var(--accent);
-    color:var(--text);
-    padding:10px 16px;
-    border-radius:8px;
-    font-size:13px;
-    opacity:0;
-    pointer-events:none;
-    transition:opacity .25s;
-    max-width:90%;
-    text-align:center;
-  }
-  .toast.show{opacity:1;}
 
   .save-bar{
     position:fixed;
-    left:0;right:0;bottom:0;
+    left:0;right:0;
+    bottom:calc(58px + env(safe-area-inset-bottom));
+    z-index:850;
     display:flex;
     justify-content:center;
-    padding:14px 16px calc(14px + env(safe-area-inset-bottom));
-    background:linear-gradient(to top, var(--bg) 55%, rgba(20,32,27,0));
+    padding:10px 16px;
+    background:linear-gradient(to top, var(--bg) 65%, transparent);
+    pointer-events:none;
   }
   .save-btn{
-    max-width:520px;
+    pointer-events:auto;
+    max-width:528px;
     width:100%;
-    padding:15px;
-    background:var(--accent);
-    color:var(--bg);
+    padding:14px;
+    background:linear-gradient(135deg, var(--accent-bright) 0%, var(--accent) 100%);
+    color:#070B09;
     border:none;
-    border-radius:10px;
+    border-radius:11px;
     font-family:inherit;
     font-weight:700;
-    font-size:15.5px;
+    font-size:15px;
     letter-spacing:0.3px;
     cursor:pointer;
+    box-shadow:0 8px 24px rgba(0,0,0,0.35);
   }
   .save-btn.dirty{
-    box-shadow:0 0 0 2px rgba(217,164,65,0.35);
+    box-shadow:0 0 0 2px var(--accent), 0 8px 24px rgba(255,183,3,0.28);
   }
   .save-btn:disabled{
     opacity:0.55;
     cursor:default;
   }
-  .pin-reset-wrap{
-    text-align:center;
-    margin:18px 0 8px;
-  }
-  .pin-reset-wrap a{
-    color:var(--muted);
-    font-size:11.5px;
-    text-decoration:none;
+
+  @media (min-width: 860px){
+    .layout-grid{
+      grid-template-columns:340px 1fr;
+      align-items:start;
+      gap:24px;
+    }
+    .col-left{
+      position:sticky;
+      top:16px;
+    }
+    .save-bar{
+      position:static;
+      padding:12px 0 0;
+      background:none;
+      pointer-events:auto;
+    }
+    .save-btn{ max-width:none; }
   }
 </style>
 </head>
 <body>
-<div id="app">
+<div id="app" class="has-save-bar">
   <header class="topbar">
-    <div class="brand">LOG LATIHAN</div>
+    <div class="brand-group">
+      <div class="brand">LOG LATIHAN</div>
+      <div class="brand-sub">Catat latihan harian berdua</div>
+    </div>
     <div class="topbar-right">
-      <a href="dashboard.html" class="dash-link" id="dashLink" title="Lihat progress">📊</a>
-      <a href="explore.html" class="dash-link" title="Jelajah gerakan">📖</a>
-      <a href="motivasi.html" class="dash-link" title="Motivasi">✨</a>
-      <a href="riwayat.html" class="dash-link" id="riwayatLink" title="Riwayat latihan">🕘</a>
       <div class="sync" id="syncStatus">Memuat…</div>
     </div>
   </header>
 
   <div class="partner-banner" id="partnerBanner" style="display:none;"></div>
+  <div class="draft-banner" id="draftBanner" style="display:none;"></div>
 
-  <div class="switcher" id="namaSwitcher"></div>
+  <div class="layout-grid">
+    <div class="col-left">
+      <div class="switcher" id="namaSwitcher"></div>
 
-  <div class="datebar">
-    <button id="prevDay" aria-label="Hari sebelumnya">‹</button>
-    <div class="datebar-center">
-      <div class="hero-date" id="heroDate">–</div>
-      <div class="hero-sub">
-        <div id="heroHari">–</div>
-        <div id="heroBulanTahun">–</div>
+      <div class="date-card">
+        <div class="datebar">
+          <button class="nav-day-btn" id="prevDay" aria-label="Hari sebelumnya">‹</button>
+          <div class="datebar-center">
+            <div class="hero-date" id="heroDate">–</div>
+            <div class="hero-sub">
+              <div id="heroHari">–</div>
+              <div id="heroBulanTahun">–</div>
+            </div>
+          </div>
+          <button class="nav-day-btn" id="nextDay" aria-label="Hari berikutnya">›</button>
+        </div>
+        <div class="date-controls-row">
+          <input type="date" id="datePicker" class="date-input" aria-label="Pilih tanggal">
+          <button type="button" id="todayBtn" class="today-btn" style="display:none;">Hari Ini</button>
+        </div>
+      </div>
+
+      <div class="stats" id="statsBar">
+        <div class="stat-chip">🔥 Beruntun<b id="statStreak">–</b></div>
+        <div class="stat-chip">📅 Minggu ini<b id="statWeek">–</b></div>
+      </div>
+
+      <div id="kondisiContainer"></div>
+
+      <div class="notes">
+        <label for="catatanInput">Catatan hari ini</label>
+        <textarea id="catatanInput" rows="2" placeholder="mis. lebih banyak istirahat, males, DOMS, meetup..."></textarea>
+      </div>
+
+      <div class="save-bar">
+        <button class="save-btn" id="saveBtn">Simpan</button>
       </div>
     </div>
-    <button id="nextDay" aria-label="Hari berikutnya">›</button>
-  </div>
-  <input type="date" id="datePicker" class="date-input">
 
-  <div class="stats" id="statsBar">
-    <div class="stat-chip">🔥 Beruntun<br><b id="statStreak">–</b></div>
-    <div class="stat-chip">📅 Minggu ini<br><b id="statWeek">–</b></div>
-  </div>
+    <div class="col-right">
+      <div class="quick-tools">
+        <button class="copy-btn" id="copyYesterday">🔁 Salin dari hari kemarin</button>
+        <div class="preset-wrap">
+          <div class="preset-title">⚡ Preset Cepat (1-Tap Centang)</div>
+          <div class="preset-row" id="presetRow"></div>
+        </div>
+      </div>
 
-  <button class="copy-btn" id="copyYesterday">🔁 Salin dari hari kemarin</button>
+      <div class="search-wrap">
+        <input type="text" id="exerciseSearch" placeholder="🔍 Cari latihan (mis. plank, deadlift, lari...)">
+      </div>
 
-  <div class="search-wrap">
-    <input type="text" id="exerciseSearch" placeholder="🔍 Cari latihan (mis. plank, deadlift, lari...)">
-  </div>
-
-  <main id="sections"></main>
-
-  <div class="notes">
-    <label>Catatan hari ini</label>
-    <textarea id="catatanInput" rows="2" placeholder="mis. lebih banyak istirahat, males, DOMS, meetup..."></textarea>
+      <main id="sections"></main>
+    </div>
   </div>
 
   <div class="pin-reset-wrap"><a href="#" id="resetPinLink">🔑 Ganti PIN akses</a></div>
 </div>
 
-<div class="save-bar">
-  <button class="save-btn" id="saveBtn">Simpan</button>
-</div>
-
-<div class="toast" id="toast"></div>
-
 <script>
-// ====================== KUSTOM PER-ORANG (localStorage) ======================
-// Catatan: ini tersimpan per HP/browser, bukan di spreadsheet — jadi kalau
-// Annisa promosikan satu latihan dari "+ Lainnya" di HP-nya, itu tidak
-// otomatis muncul di HP Dhanu. Cukup tap sekali lagi di HP masing-masing.
-function getCustom(nama) {
-  try { return JSON.parse(localStorage.getItem('tracker_custom_' + nama) || '[]'); }
-  catch (e) { return []; }
-}
-function addCustom(nama, latihan) {
-  const list = getCustom(nama);
-  if (!list.includes(latihan)) { list.push(latihan); localStorage.setItem('tracker_custom_' + nama, JSON.stringify(list)); }
-}
+// ====================== PRESET RUTINITAS CEPAT ======================
+const WORKOUT_PRESETS = [
+  { label: '🦵 Lower Day', items: ['Goblet Squat', 'Single Leg RDL', 'Lunges', 'Hip Thrust'] },
+  { label: '💪 Upper Day', items: ['Overhead Press', 'Floor Press', 'Row', 'Curls'] },
+  { label: '🔥 Full Body KB', items: ['2H Swing', 'Clean & Press', 'Goblet Thruster', 'Plank Drag'] },
+  { label: '🏃 Kardio & Core', items: ['Lari / Jogging', 'Plank Drag', 'Russian Twist'] },
+  { label: '🧘 Recovery', items: ['Stretching / Peregangan', 'Foam Rolling'] }
+];
 
 // ====================== STATE ======================
+const urlParams = new URLSearchParams(location.search);
+const paramNama = urlParams.get('nama');
+const paramTanggal = urlParams.get('tanggal');
+const paramAddEx = urlParams.get('addExercise');
+
+const initialNama = (paramNama && CONFIG.NAMES.includes(paramNama))
+  ? paramNama
+  : (localStorage.getItem('tracker_nama') || CONFIG.NAMES[0]);
+const initialTanggal = (paramTanggal && isValidDateISO(paramTanggal))
+  ? paramTanggal
+  : toISO(new Date());
+
 let state = {
-  tanggal: toISO(new Date()),
-  nama: localStorage.getItem('tracker_nama') || CONFIG.NAMES[0],
-  latihanAktif: new Set(),   // nama latihan yang aktif hari ini
-  latihanDetail: {},        // { [latihan]: { kategori, detail, catatan } }
+  tanggal: initialTanggal,
+  nama: CONFIG.NAMES.includes(initialNama) ? initialNama : CONFIG.NAMES[0],
+  latihanAktif: new Set(),
+  latihanDetail: {},
   kondisi: { restDay: false, sakit: false, alasanLainnya: false, catatan: '' },
   searchQuery: ''
 };
+localStorage.setItem('tracker_nama', state.nama);
+
 let loadToken = 0;
 let hasUnsavedChanges = false;
+let syncState = { text: 'Memuat…', cls: '' };
 
-function markDirty() {
-  hasUnsavedChanges = true;
-  setSync('Ada perubahan');
-  el.saveBtn.classList.add('dirty');
-}
-
-function confirmDiscardIfNeeded() {
-  if (!hasUnsavedChanges) return true;
-  return confirm('Ada perubahan yang belum disimpan. Pindah dan buang perubahan ini?');
-}
-
-// ====================== ELEMENTS ======================
 const el = {
   sync: document.getElementById('syncStatus'),
   switcher: document.getElementById('namaSwitcher'),
   prevDay: document.getElementById('prevDay'),
   nextDay: document.getElementById('nextDay'),
+  todayBtn: document.getElementById('todayBtn'),
   heroDate: document.getElementById('heroDate'),
   heroHari: document.getElementById('heroHari'),
   heroBulanTahun: document.getElementById('heroBulanTahun'),
@@ -537,21 +589,101 @@ const el = {
   statStreak: document.getElementById('statStreak'),
   statWeek: document.getElementById('statWeek'),
   copyYesterday: document.getElementById('copyYesterday'),
+  presetRow: document.getElementById('presetRow'),
   exerciseSearch: document.getElementById('exerciseSearch'),
   sections: document.getElementById('sections'),
+  kondisiContainer: document.getElementById('kondisiContainer'),
   catatanInput: document.getElementById('catatanInput'),
-  toast: document.getElementById('toast'),
   saveBtn: document.getElementById('saveBtn'),
-  dashLink: document.getElementById('dashLink'),
-  riwayatLink: document.getElementById('riwayatLink'),
-  partnerBanner: document.getElementById('partnerBanner')
+  partnerBanner: document.getElementById('partnerBanner'),
+  draftBanner: document.getElementById('draftBanner')
 };
+
+// ====================== DRAFT LOKAL (Anti-Hilang Sinyal) ======================
+function draftKey(nama, tanggal) {
+  return `tracker_draft_${nama}_${tanggal}`;
+}
+function saveLocalDraft() {
+  try {
+    localStorage.setItem(draftKey(state.nama, state.tanggal), JSON.stringify({
+      savedAt: Date.now(),
+      latihanAktif: Array.from(state.latihanAktif),
+      latihanDetail: state.latihanDetail,
+      kondisi: state.kondisi
+    }));
+  } catch (e) {}
+}
+function getLocalDraft(nama, tanggal) {
+  try {
+    const raw = localStorage.getItem(draftKey(nama, tanggal));
+    return raw ? JSON.parse(raw) : null;
+  } catch (e) { return null; }
+}
+function clearLocalDraft(nama, tanggal) {
+  try { localStorage.removeItem(draftKey(nama, tanggal)); } catch (e) {}
+}
+
+function checkDraftBanner() {
+  const draft = getLocalDraft(state.nama, state.tanggal);
+  if (!draft) {
+    el.draftBanner.style.display = 'none';
+    return;
+  }
+  const countEx = (draft.latihanAktif || []).length;
+  el.draftBanner.innerHTML = `
+    <div class="partner-banner-icon">💾</div>
+    <div class="partner-banner-text">Ada draft lokal belum tersimpan untuk tanggal ini (${countEx} latihan).</div>
+    <div class="draft-actions">
+      <button type="button" class="draft-btn primary" id="restoreDraftBtn">Pulihkan</button>
+      <button type="button" class="draft-btn" id="discardDraftBtn">Buang</button>
+    </div>
+  `;
+  el.draftBanner.style.display = 'flex';
+  document.getElementById('restoreDraftBtn').onclick = () => {
+    state.latihanAktif = new Set(draft.latihanAktif || []);
+    state.latihanDetail = draft.latihanDetail || {};
+    state.kondisi = draft.kondisi || { restDay: false, sakit: false, alasanLainnya: false, catatan: '' };
+    el.draftBanner.style.display = 'none';
+    renderSections();
+    renderNotes();
+    markDirty();
+    showToast('Draft lokal dipulihkan — tekan Simpan untuk mengirim');
+  };
+  document.getElementById('discardDraftBtn').onclick = () => {
+    clearLocalDraft(state.nama, state.tanggal);
+    el.draftBanner.style.display = 'none';
+  };
+}
+
+function markDirty() {
+  hasUnsavedChanges = true;
+  setSync('Ada perubahan');
+  el.saveBtn.classList.add('dirty');
+  saveLocalDraft();
+}
+
+function confirmDiscardIfNeeded() {
+  if (!hasUnsavedChanges) return true;
+  return confirm('Ada perubahan yang belum disimpan. Pindah dan buang perubahan ini?');
+}
+
+// ====================== PETUNJUK SET x REP TERAKHIR ======================
+function getLastDetailMap(nama) {
+  const rep = peekCachedReport(nama);
+  if (!rep || !Array.isArray(rep.logs)) return {};
+  const latest = {};
+  rep.logs.forEach(r => {
+    if (!r.latihan || !r.detail || !isValidDateISO(r.tanggal)) return;
+    if (!latest[r.latihan] || r.tanggal > latest[r.latihan].tanggal) {
+      latest[r.latihan] = { tanggal: r.tanggal, detail: r.detail };
+    }
+  });
+  return latest;
+}
 
 // ====================== RENDER ======================
 function renderSwitcher() {
   el.switcher.innerHTML = '';
-  el.dashLink.href = 'dashboard.html?nama=' + encodeURIComponent(state.nama);
-  el.riwayatLink.href = 'riwayat.html?nama=' + encodeURIComponent(state.nama);
   CONFIG.NAMES.forEach(name => {
     const pill = document.createElement('div');
     pill.className = 'pill' + (state.nama === name ? ' active' : '');
@@ -562,6 +694,7 @@ function renderSwitcher() {
       state.nama = name;
       localStorage.setItem('tracker_nama', name);
       renderSwitcher();
+      renderAppNav('index', () => state.nama);
       loadDay();
       el.partnerBanner.style.display = 'none';
       checkPartnerReminder();
@@ -576,13 +709,63 @@ function renderDateHero() {
   el.heroHari.textContent = HARI_NAMES[d.getDay()];
   el.heroBulanTahun.textContent = `${BULAN_NAMES[d.getMonth()]} ${d.getFullYear()}`;
   el.datePicker.value = state.tanggal;
+  el.todayBtn.style.display = state.tanggal !== toISO(new Date()) ? 'inline-block' : 'none';
 }
 
-function makeChip(label, active, onClick, small) {
+function renderPresets() {
+  el.presetRow.innerHTML = '';
+  WORKOUT_PRESETS.forEach(p => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'preset-btn';
+    btn.textContent = p.label;
+    btn.onclick = () => {
+      let added = 0;
+      p.items.forEach(name => {
+        if (!state.latihanAktif.has(name)) {
+          state.latihanAktif.add(name);
+          if (!state.latihanDetail[name]) {
+            state.latihanDetail[name] = { kategori: findKategori(name), detail: '', catatan: '' };
+          }
+          added++;
+        }
+      });
+      if (added > 0) {
+        renderSections();
+        markDirty();
+        showToast(`${added} latihan dari ${p.label} dicentang`);
+      } else {
+        showToast('Semua latihan di preset ini sudah aktif');
+      }
+    };
+    el.presetRow.appendChild(btn);
+  });
+}
+
+function makeChip(label, active, onClick, deleteHandler) {
   const chip = document.createElement('div');
-  chip.className = 'chip' + (active ? ' active' : '') + (small ? ' small' : '');
-  chip.innerHTML = `<span class="box"></span><span>${label}</span>`;
+  chip.className = 'chip' + (active ? ' active' : '');
+  const box = document.createElement('span');
+  box.className = 'box';
+  const text = document.createElement('span');
+  text.textContent = label;
+  chip.appendChild(box);
+  chip.appendChild(text);
   chip.onclick = onClick;
+
+  if (typeof deleteHandler === 'function') {
+    const delBtn = document.createElement('button');
+    delBtn.type = 'button';
+    delBtn.className = 'chip-del';
+    delBtn.title = 'Hapus latihan manual';
+    delBtn.setAttribute('aria-label', 'Hapus ' + label);
+    delBtn.textContent = '×';
+    delBtn.onclick = (e) => {
+      e.stopPropagation();
+      deleteHandler();
+    };
+    chip.appendChild(delBtn);
+  }
   return chip;
 }
 
@@ -590,45 +773,13 @@ function matchesSearch(name, query) {
   return !query || name.toLowerCase().includes(query);
 }
 
-// Latihan "isi manual" disimpan per kategori: { "Upper Body": ["Handstand Push Up"], ... }
-// supaya begitu ditambahkan lewat kategori tertentu, dia nempel di kategori
-// itu juga di kunjungan berikutnya — bukan ditumpuk jadi satu kategori umum.
-function getManualExercises(nama) {
-  try {
-    const raw = localStorage.getItem('tracker_manual_' + nama);
-    if (raw) return JSON.parse(raw);
-  } catch (e) { /* abaikan, mulai dari kosong */ }
-
-  // Migrasi dari mekanisme lama (daftar flat tanpa kategori), kalau ada.
-  try {
-    const old = localStorage.getItem('tracker_custom_manual_' + nama);
-    if (old) {
-      const list = JSON.parse(old);
-      const migrated = list.length ? { 'Kustom': list } : {};
-      localStorage.setItem('tracker_manual_' + nama, JSON.stringify(migrated));
-      localStorage.removeItem('tracker_custom_manual_' + nama);
-      return migrated;
-    }
-  } catch (e) { /* abaikan */ }
-
-  return {};
-}
-function addManualExercise(nama, kategori, name) {
-  const map = getManualExercises(nama);
-  if (!map[kategori]) map[kategori] = [];
-  if (!map[kategori].includes(name)) map[kategori].push(name);
-  localStorage.setItem('tracker_manual_' + nama, JSON.stringify(map));
-}
-
-// Baris input "isi manual" — dipakai di tiap kategori. Muncul/hilang saat
-// chip "+ Isi Manual" ditekan; submit via tombol atau Enter.
 function appendManualInputRow(sec, kategori) {
   const inputRow = document.createElement('div');
   inputRow.className = 'custom-input-row';
   inputRow.style.display = 'none';
   inputRow.innerHTML = `
     <input type="text" placeholder="Nama latihan baru (mis. Handstand Push Up)...">
-    <button>Tambah</button>
+    <button type="button">Tambah</button>
   `;
   sec.appendChild(inputRow);
 
@@ -637,8 +788,8 @@ function appendManualInputRow(sec, kategori) {
     const name = input.value.trim();
     if (!name) return;
     addManualExercise(state.nama, kategori, name);
-    toggleLatihan(kategori, name);
-    renderSections();
+    if (!state.latihanAktif.has(name)) toggleLatihan(kategori, name);
+    else renderSections();
   };
   inputRow.querySelector('button').onclick = doAdd;
   input.onkeydown = (e) => { if (e.key === 'Enter') doAdd(); };
@@ -651,6 +802,9 @@ function renderSections() {
   const manualMap = getManualExercises(state.nama);
   const query = (state.searchQuery || '').toLowerCase().trim();
 
+  // Detail Latihan Hari Ini diletakkan di bagian atas kolom kanan agar langsung terlihat saat ada yang dicentang
+  renderDetailSection(el.sections);
+
   MASTER_LIBRARY.forEach(cat => {
     const visibleDefault = cat.default.concat(cat.extra.filter(x => custom.includes(x)));
     const remainingExtra = cat.extra.filter(x => !custom.includes(x));
@@ -660,14 +814,14 @@ function renderSections() {
     const matchedExtra = remainingExtra.filter(x => matchesSearch(x, query));
     const matchedManual = manualForCat.filter(x => matchesSearch(x, query));
 
-    if (query && matchedDefault.length === 0 && matchedExtra.length === 0 && matchedManual.length === 0) return; // kategori tanpa hasil, sembunyikan saat mencari
+    if (query && matchedDefault.length === 0 && matchedExtra.length === 0 && matchedManual.length === 0) return;
 
     const sec = document.createElement('div');
     sec.className = 'section';
 
     const title = document.createElement('div');
     title.className = 'section-title';
-    title.innerHTML = `<span class="bar"></span><span>${cat.kategori}</span>`;
+    title.innerHTML = `<span class="bar"></span><span>${escapeHtml(cat.kategori)}</span>`;
     sec.appendChild(title);
 
     const grid = document.createElement('div');
@@ -678,11 +832,24 @@ function renderSections() {
     });
 
     matchedManual.forEach(item => {
-      grid.appendChild(makeChip(item, state.latihanAktif.has(item), () => toggleLatihan(cat.kategori, item)));
+      grid.appendChild(makeChip(
+        item,
+        state.latihanAktif.has(item),
+        () => toggleLatihan(cat.kategori, item),
+        () => {
+          if (!confirm(`Hapus "${item}" dari daftar manual ${state.nama}?`)) return;
+          removeManualExercise(state.nama, cat.kategori, item);
+          if (state.latihanAktif.has(item)) {
+            state.latihanAktif.delete(item);
+            delete state.latihanDetail[item];
+            markDirty();
+          }
+          renderSections();
+        }
+      ));
     });
 
     if (query) {
-      // sedang mencari — langsung tampilkan hasil dari "+ Lainnya", tidak perlu tombol
       matchedExtra.forEach(item => {
         grid.appendChild(makeChip(item, state.latihanAktif.has(item), () => {
           addCustom(state.nama, item);
@@ -712,8 +879,6 @@ function renderSections() {
       sec.appendChild(grid);
     }
 
-    // "+ Isi Manual" — tersedia di setiap kategori, tidak disembunyikan saat
-    // mencari, supaya selalu bisa nambah walau lagi search.
     const manualChip = document.createElement('div');
     manualChip.className = 'chip chip-more';
     manualChip.innerHTML = '<span>✏️ Isi Manual</span>';
@@ -728,9 +893,37 @@ function renderSections() {
     el.sections.appendChild(sec);
   });
 
-  renderDetailSection(el.sections);
+  // Tampilkan latihan manual dari kategori "Kustom" (hasil migrasi atau tambah dari Explore) jika ada
+  Object.keys(manualMap).forEach(kat => {
+    if (MASTER_LIBRARY.some(c => c.kategori === kat)) return;
+    const list = (manualMap[kat] || []).filter(x => matchesSearch(x, query));
+    if (list.length === 0) return;
 
-  // Kondisi Harian — spesial, disimpan terpisah dari Log
+    const sec = document.createElement('div');
+    sec.className = 'section';
+    sec.innerHTML = `<div class="section-title"><span class="bar"></span><span>${escapeHtml(kat)}</span></div>`;
+    const grid = document.createElement('div');
+    grid.className = 'chip-grid';
+    list.forEach(item => {
+      grid.appendChild(makeChip(
+        item,
+        state.latihanAktif.has(item),
+        () => toggleLatihan(kat, item),
+        () => {
+          removeManualExercise(state.nama, kat, item);
+          renderSections();
+        }
+      ));
+    });
+    sec.appendChild(grid);
+    el.sections.appendChild(sec);
+  });
+
+  renderKondisiSection();
+}
+
+function renderKondisiSection() {
+  el.kondisiContainer.innerHTML = '';
   const kondisiSec = document.createElement('div');
   kondisiSec.className = 'section alert';
   kondisiSec.innerHTML = `<div class="section-title"><span class="bar"></span><span>Kondisi Harian</span></div>`;
@@ -739,28 +932,30 @@ function renderSections() {
   const kondisiKeyMap = { 'Rest Day': 'restDay', 'Sakit': 'sakit', 'Alasan Lainnya': 'alasanLainnya' };
   KONDISI_ITEMS.forEach(item => {
     const key = kondisiKeyMap[item];
-    kondisiGrid.appendChild(makeChip(item, !!state.kondisi[key], (e) => {
+    kondisiGrid.appendChild(makeChip(item, !!state.kondisi[key], () => {
       state.kondisi[key] = !state.kondisi[key];
-      renderSections();
+      renderKondisiSection();
       markDirty();
     }));
   });
   kondisiSec.appendChild(kondisiGrid);
-  el.sections.appendChild(kondisiSec);
+  el.kondisiContainer.appendChild(kondisiSec);
 }
 
-// Daftar input Set x Rep + Catatan untuk tiap latihan yang aktif hari ini.
-// Hanya muncul kalau ada minimal satu latihan yang dicentang.
 function renderDetailSection(container) {
   const libraryNames = MASTER_LIBRARY.flatMap(c => c.default.concat(c.extra));
   const fromLibrary = libraryNames.filter(n => state.latihanAktif.has(n));
-  const custom = Array.from(state.latihanAktif).filter(n => !libraryNames.includes(n)); // latihan "isi sendiri"
+  const custom = Array.from(state.latihanAktif).filter(n => !libraryNames.includes(n));
   const activeOrdered = fromLibrary.concat(custom);
   if (activeOrdered.length === 0) return;
 
+  const lastDetails = getLastDetailMap(state.nama);
+
   const sec = document.createElement('div');
   sec.className = 'section';
-  sec.innerHTML = `<div class="section-title"><span class="bar"></span><span>Detail Latihan Hari Ini</span></div>`;
+  sec.style.borderTop = 'none';
+  sec.style.paddingTop = '4px';
+  sec.innerHTML = `<div class="section-title"><span class="bar"></span><span>Detail Latihan Hari Ini (${activeOrdered.length})</span></div>`;
 
   const list = document.createElement('div');
   list.className = 'detail-list';
@@ -771,14 +966,37 @@ function renderDetailSection(container) {
 
     const row = document.createElement('div');
     row.className = 'detail-row';
-    row.innerHTML = `<div class="detail-row-title">${name}</div>`;
+
+    const head = document.createElement('div');
+    head.className = 'detail-row-head';
+    const titleEl = document.createElement('div');
+    titleEl.className = 'detail-row-title';
+    titleEl.textContent = name;
+    head.appendChild(titleEl);
+
+    const lastInfo = lastDetails[name];
+    if (lastInfo && lastInfo.detail && !info.detail) {
+      const hintBtn = document.createElement('button');
+      hintBtn.type = 'button';
+      hintBtn.className = 'detail-last-hint';
+      hintBtn.textContent = `Pakai terakhir: ${lastInfo.detail}`;
+      hintBtn.onclick = () => {
+        state.latihanDetail[name].detail = lastInfo.detail;
+        inputSet.value = lastInfo.detail;
+        hintBtn.remove();
+        markDirty();
+      };
+      head.appendChild(hintBtn);
+    }
 
     const inputsWrap = document.createElement('div');
     inputsWrap.className = 'detail-row-inputs';
 
     const inputSet = document.createElement('input');
     inputSet.type = 'text';
-    inputSet.placeholder = 'Set x Rep (mis. 3x12)';
+    inputSet.placeholder = lastInfo && lastInfo.detail
+      ? `Set x Rep (terakhir: ${lastInfo.detail})`
+      : 'Set x Rep (mis. 3x12)';
     inputSet.value = info.detail || '';
     inputSet.oninput = () => { state.latihanDetail[name].detail = inputSet.value; markDirty(); };
 
@@ -790,6 +1008,7 @@ function renderDetailSection(container) {
 
     inputsWrap.appendChild(inputSet);
     inputsWrap.appendChild(inputNote);
+    row.appendChild(head);
     row.appendChild(inputsWrap);
     list.appendChild(row);
   });
@@ -804,13 +1023,9 @@ function renderNotes() {
 
 // ====================== SYNC STATUS ======================
 function setSync(text, cls) {
+  syncState = { text, cls: cls || '' };
   el.sync.textContent = text;
   el.sync.className = 'sync' + (cls ? ' ' + cls : '');
-}
-function showToast(msg) {
-  el.toast.textContent = msg;
-  el.toast.classList.add('show');
-  setTimeout(() => el.toast.classList.remove('show'), 1800);
 }
 
 // ====================== LOAD ======================
@@ -830,6 +1045,7 @@ async function loadDay() {
 
   if (!CONFIG.API_URL || CONFIG.API_URL.indexOf('http') !== 0) {
     setSync('Belum terhubung', 'err');
+    checkDraftBanner();
     return;
   }
 
@@ -850,17 +1066,32 @@ async function loadDay() {
         };
       }
     }
+    if (paramAddEx && !state.latihanAktif.has(paramAddEx) && state.tanggal === initialTanggal) {
+      const kat = findKategori(paramAddEx);
+      state.latihanAktif.add(paramAddEx);
+      state.latihanDetail[paramAddEx] = { kategori: kat, detail: '', catatan: '' };
+      markDirty();
+      showToast(`"${paramAddEx}" ditambahkan — tekan Simpan`);
+    } else {
+      setSync('Tersimpan ✓', 'ok');
+    }
     renderSections();
     renderNotes();
-    setSync('Tersimpan ✓', 'ok');
   } catch (err) {
     if (myToken !== loadToken) return;
     setSync('Gagal memuat', 'err');
   }
+
+  checkDraftBanner();
   loadStats();
+  // Prefetch report di belakang layar (jika belum ada di sessionStorage) agar hint Set x Rep tersedia
+  if (!peekCachedReport(state.nama)) {
+    getCachedReport(state.nama).then(() => {
+      if (myToken === loadToken && state.latihanAktif.size > 0) renderSections();
+    }).catch(() => {});
+  }
 }
 
-// ====================== UBAH LATIHAN (lokal saja — belum terkirim) ======================
 function toggleLatihan(kategori, latihan) {
   const nowActive = !state.latihanAktif.has(latihan);
   if (nowActive) {
@@ -874,7 +1105,7 @@ function toggleLatihan(kategori, latihan) {
   markDirty();
 }
 
-// ====================== SIMPAN (satu kali kirim, dipicu tombol "Simpan") ======================
+// ====================== SIMPAN ======================
 async function saveDay() {
   if (!CONFIG.API_URL || CONFIG.API_URL.indexOf('http') !== 0) {
     setSync('Belum terhubung', 'err');
@@ -902,47 +1133,61 @@ async function saveDay() {
     const res = await apiPost(payload);
     if (res.ok) {
       hasUnsavedChanges = false;
+      clearLocalDraft(state.nama, state.tanggal);
+      el.draftBanner.style.display = 'none';
       el.saveBtn.classList.remove('dirty');
+      invalidateReportCache(state.nama);
       setSync('Tersimpan ✓', 'ok');
+      playSfx('success');
+      showToast('Data latihan berhasil disimpan ✓');
       loadStats();
     } else {
+      saveLocalDraft();
       setSync('Gagal menyimpan', 'err');
+      playSfx('error');
+      showToast('Gagal menyimpan — draft aman di perangkat');
     }
   } catch (err) {
+    saveLocalDraft();
     setSync('Gagal, cek koneksi', 'err');
+    playSfx('error');
+    showToast('Koneksi bermasalah — draft aman di perangkat');
   }
   el.saveBtn.disabled = false;
 }
 
 // ====================== STATISTIK ======================
 async function loadStats() {
+  const cached = peekCachedReport(state.nama);
+  if (cached && cached.logs) {
+    const cachedDates = new Set(cached.logs.filter(r => isValidDateISO(r.tanggal)).map(r => r.tanggal));
+    renderStatCounts(cachedDates);
+  }
   if (!CONFIG.API_URL || CONFIG.API_URL.indexOf('http') !== 0) return;
   try {
     const res = await apiGet({ action: 'history', nama: state.nama, limit: 120 });
     if (!res.ok) return;
-    const activeDates = new Set(res.dates || []);
-
-    let cursor = state.tanggal;
-    if (!activeDates.has(cursor)) cursor = addDays(cursor, -1);
-    let streak = 0;
-    while (activeDates.has(cursor)) { streak++; cursor = addDays(cursor, -1); }
-    el.statStreak.textContent = `${streak} hari`;
-
-    let weekCount = 0;
-    let c2 = state.tanggal;
-    for (let i = 0; i < 7; i++) {
-      if (activeDates.has(c2)) weekCount++;
-      c2 = addDays(c2, -1);
-    }
-    el.statWeek.textContent = `${weekCount}x`;
-  } catch (err) { /* statistik bukan hal kritis */ }
+    renderStatCounts(new Set(res.dates || []));
+  } catch (err) {}
 }
 
-// ====================== BANNER: PASANGAN BELUM LOG HARI INI ======================
-// Cek (diam-diam, gagal-boleh) apakah nama LAIN di CONFIG.NAMES sudah punya
-// entri latihan untuk hari ini. Kalau belum (dan bukan rest day/sakit/alasan
-// lain), tampilkan pengingat halus di sini. Ditutup manual per hari lewat
-// localStorage supaya tidak muncul berulang-ulang kalau sudah dilihat.
+function renderStatCounts(activeDates) {
+  let cursor = state.tanggal;
+  if (!activeDates.has(cursor)) cursor = addDays(cursor, -1);
+  let streak = 0;
+  while (activeDates.has(cursor)) { streak++; cursor = addDays(cursor, -1); }
+  el.statStreak.textContent = `${streak} hari`;
+
+  let weekCount = 0;
+  let c2 = state.tanggal;
+  for (let i = 0; i < 7; i++) {
+    if (activeDates.has(c2)) weekCount++;
+    c2 = addDays(c2, -1);
+  }
+  el.statWeek.textContent = `${weekCount}x`;
+}
+
+// ====================== BANNER PASANGAN ======================
 const PARTNER_NUDGES = [
   'jangan lupa ajak dia gerak badan hari ini 💪',
   'kasih semangat dulu yuk, biar sama-sama konsisten 🔥',
@@ -960,7 +1205,7 @@ async function checkPartnerReminder() {
 
     const today = toISO(new Date());
     const dismissKey = 'tracker_partnerbanner_dismiss_' + otherName + '_' + today;
-    if (localStorage.getItem(dismissKey)) return; // sudah ditutup hari ini
+    if (localStorage.getItem(dismissKey)) return;
 
     const res = await apiGet({ action: 'day', tanggal: today, nama: otherName });
     if (!res || !res.ok) return;
@@ -969,28 +1214,33 @@ async function checkPartnerReminder() {
     const k = res.kondisi || {};
     const adaAlasan = k.restDay === true || k.restDay === 'TRUE' || k.sakit === true || k.sakit === 'TRUE' || k.alasanLainnya === true || k.alasanLainnya === 'TRUE';
 
-    if (sudahLatihan || adaAlasan) return; // sudah isi atau sudah kasih alasan — tidak perlu diingatkan
+    if (sudahLatihan || adaAlasan) return;
 
     const nudge = PARTNER_NUDGES[Math.floor(Math.random() * PARTNER_NUDGES.length)];
     el.partnerBanner.innerHTML = `
       <div class="partner-banner-icon">💬</div>
-      <div class="partner-banner-text"><b>${otherName}</b> belum isi log hari ini — ${nudge}</div>
-      <button class="partner-banner-close" id="partnerBannerClose" aria-label="Tutup">✕</button>
+      <div class="partner-banner-text"><b>${escapeHtml(otherName)}</b> belum isi log hari ini — ${escapeHtml(nudge)}</div>
+      <button type="button" class="partner-banner-close" id="partnerBannerClose" aria-label="Tutup">✕</button>
     `;
     el.partnerBanner.style.display = 'flex';
     document.getElementById('partnerBannerClose').onclick = () => {
       localStorage.setItem(dismissKey, '1');
       el.partnerBanner.style.display = 'none';
     };
-  } catch (err) {
-    // reminder bukan fitur kritis — gagal diam-diam, tidak ganggu alur utama
-  }
+  } catch (err) {}
 }
 
 // ====================== EVENTS ======================
 el.prevDay.onclick = () => { if (!confirmDiscardIfNeeded()) return; state.tanggal = addDays(state.tanggal, -1); loadDay(); };
 el.nextDay.onclick = () => { if (!confirmDiscardIfNeeded()) return; state.tanggal = addDays(state.tanggal, 1); loadDay(); };
+el.todayBtn.onclick = () => {
+  const today = toISO(new Date());
+  if (state.tanggal === today || !confirmDiscardIfNeeded()) return;
+  state.tanggal = today;
+  loadDay();
+};
 el.datePicker.onchange = () => {
+  if (!el.datePicker.value) return;
   if (!confirmDiscardIfNeeded()) { el.datePicker.value = state.tanggal; return; }
   state.tanggal = el.datePicker.value;
   loadDay();
@@ -1005,6 +1255,7 @@ el.exerciseSearch.oninput = () => {
 
 el.copyYesterday.onclick = async () => {
   const kemarin = addDays(state.tanggal, -1);
+  const prevSync = Object.assign({}, syncState);
   setSync('Menyalin…', 'saving');
   try {
     const res = await apiGet({ action: 'day', tanggal: kemarin, nama: state.nama });
@@ -1017,10 +1268,16 @@ el.copyYesterday.onclick = async () => {
           count++;
         }
       });
-      renderSections();
-      markDirty();
-      showToast(count > 0 ? `${count} latihan disalin — jangan lupa tekan Simpan` : 'Sudah sama dengan kemarin');
+      if (count > 0) {
+        renderSections();
+        markDirty();
+        showToast(`${count} latihan disalin — jangan lupa tekan Simpan`);
+      } else {
+        setSync(prevSync.text, prevSync.cls);
+        showToast('Sudah sama dengan kemarin');
+      }
     } else {
+      setSync(prevSync.text, prevSync.cls);
       showToast('Tidak ada data latihan kemarin');
     }
   } catch (err) {
@@ -1029,12 +1286,14 @@ el.copyYesterday.onclick = async () => {
 };
 
 el.saveBtn.onclick = saveDay;
-
 document.getElementById('resetPinLink').onclick = (ev) => { ev.preventDefault(); resetAccessKey(); };
 
 // ====================== INIT ======================
+window.__beforePageLeave = () => confirmDiscardIfNeeded();
 initGate(() => {
+  renderAppNav('index', () => state.nama);
   renderSwitcher();
+  renderPresets();
   loadDay();
   checkPartnerReminder();
 });

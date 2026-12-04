@@ -1,0 +1,351 @@
+:root{
+  /* Mode Default: Gelap Pekat & Tegas (High Contrast) */
+  --bg:#070B09;
+  --bg-glow:rgba(255,183,3,0.10);
+  --bg-glow-2:rgba(44,230,138,0.08);
+  --surface:#101815;
+  --surface-2:#17231E;
+  --surface-3:#1F3029;
+  --line:#2C4236;
+  --line-soft:rgba(44,66,54,0.75);
+  --text:#FFFFFF;
+  --muted:#B6CBC0;
+  --accent:#FFB703;
+  --accent-bright:#FFD23F;
+  --accent-soft:rgba(255,183,3,0.16);
+  --accent-2:#FF5C4D;
+  --accent-2-soft:rgba(255,92,77,0.18);
+  --ok:#2CE68A;
+  --ok-soft:rgba(44,230,138,0.16);
+  --rest:#38BDF8;
+  --rest-soft:rgba(56,189,248,0.18);
+  --nav-bg:rgba(7,11,9,0.94);
+  --overlay-bg:rgba(3,6,5,0.82);
+  --shadow:0 10px 28px rgba(0,0,0,0.45);
+  color-scheme:dark;
+}
+
+:root[data-theme="light"]{
+  /* Mode Ceria: Terang, Segar & Tegas */
+  --bg:#F2F6F3;
+  --bg-glow:rgba(255,183,3,0.16);
+  --bg-glow-2:rgba(16,185,129,0.12);
+  --surface:#FFFFFF;
+  --surface-2:#E9F1EC;
+  --surface-3:#DCE8E1;
+  --line:#C3D5CA;
+  --line-soft:rgba(195,213,202,0.85);
+  --text:#0D1B14;
+  --muted:#476053;
+  --accent:#E08600;
+  --accent-bright:#FFB703;
+  --accent-soft:rgba(224,134,0,0.14);
+  --accent-2:#E11D48;
+  --accent-2-soft:rgba(225,29,72,0.12);
+  --ok:#059669;
+  --ok-soft:rgba(5,150,105,0.14);
+  --rest:#0284C7;
+  --rest-soft:rgba(2,132,199,0.13);
+  --nav-bg:rgba(255,255,255,0.95);
+  --overlay-bg:rgba(13,27,20,0.55);
+  --shadow:0 8px 24px rgba(13,27,20,0.08);
+  color-scheme:light;
+}
+
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{
+  background:
+    radial-gradient(circle at 88% -4%, var(--bg-glow), transparent 40%),
+    radial-gradient(circle at 10% 30%, var(--bg-glow-2), transparent 44%),
+    var(--bg);
+  color:var(--text);
+  font-family:'IBM Plex Sans', system-ui, -apple-system, sans-serif;
+  -webkit-tap-highlight-color:transparent;
+  min-height:100vh;
+  transition:background-color .2s ease, color .2s ease;
+}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{
+  outline:2px solid var(--accent);
+  outline-offset:2px;
+}
+
+#app{
+  max-width:560px;
+  margin:0 auto;
+  padding:0 16px calc(92px + env(safe-area-inset-bottom));
+  min-height:100vh;
+}
+#app.has-save-bar{
+  padding-bottom:calc(154px + env(safe-area-inset-bottom));
+}
+
+header.topbar{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:16px 0 8px;
+  gap:10px;
+}
+.brand-group{
+  display:flex;
+  flex-direction:column;
+  min-width:0;
+  flex:1;
+}
+.brand{
+  font-family:'Bebas Neue', sans-serif;
+  letter-spacing:0.8px;
+  font-size:26px;
+  line-height:1;
+  color:var(--text);
+}
+.brand-sub{
+  font-size:11.5px;
+  color:var(--muted);
+  margin-top:3px;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+.topbar-right{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  flex:0 0 auto;
+}
+.back-link,.refresh-btn,.theme-btn,.sound-btn{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  height:34px;
+  border:1px solid var(--line);
+  border-radius:9px;
+  background:var(--surface);
+  text-decoration:none;
+  color:var(--text);
+  font-size:14px;
+  flex:0 0 auto;
+  cursor:pointer;
+  transition:border-color .18s, transform .18s, background .18s;
+}
+.back-link,.refresh-btn,.sound-btn{ width:34px; }
+.sound-btn[aria-pressed="true"]{
+  border-color:var(--accent);
+  background:var(--accent-soft);
+  color:var(--accent);
+}
+.theme-btn{
+  padding:0 10px;
+  gap:5px;
+  font-family:inherit;
+  font-size:12px;
+  font-weight:700;
+}
+.back-link:hover,.refresh-btn:hover,.theme-btn:hover,.sound-btn:hover{
+  border-color:var(--accent);
+  background:var(--surface-2);
+}
+.refresh-btn{ color:var(--muted); }
+.refresh-btn.spinning{ animation:spin .7s linear infinite; }
+@keyframes spin{ from{transform:rotate(0deg);} to{transform:rotate(360deg);} }
+
+/* ===== Unified Multi-Device Navigation ===== */
+.app-nav{
+  position:fixed;
+  left:0;
+  right:0;
+  bottom:0;
+  z-index:900;
+  display:grid;
+  grid-template-columns:repeat(6, 1fr);
+  gap:2px;
+  padding:6px 6px calc(6px + env(safe-area-inset-bottom));
+  background:var(--nav-bg);
+  border-top:1px solid var(--line);
+}
+.app-nav-item{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:2px;
+  padding:6px 2px;
+  border-radius:9px;
+  text-decoration:none;
+  color:var(--muted);
+  font-size:10px;
+  font-weight:600;
+  transition:color .18s, background .18s;
+  min-width:0;
+}
+.app-nav-item .nav-ico{
+  font-size:16px;
+  line-height:1.1;
+}
+.app-nav-item .nav-lbl{
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  max-width:100%;
+}
+.app-nav-item:hover{
+  color:var(--text);
+  background:var(--surface-2);
+}
+.app-nav-item.active{
+  color:var(--accent);
+  background:var(--accent-soft);
+  font-weight:700;
+}
+
+/* ===== Switcher Nama (2 User) ===== */
+.switcher{
+  display:flex;
+  gap:8px;
+  margin:8px 0 16px;
+}
+.pill{
+  flex:1;
+  text-align:center;
+  padding:10px 8px;
+  border-radius:10px;
+  border:1px solid var(--line);
+  background:var(--surface);
+  color:var(--muted);
+  font-weight:700;
+  font-size:14px;
+  cursor:pointer;
+  transition:background .2s, color .2s, border-color .2s, transform .15s;
+}
+.pill:hover{ border-color:var(--accent); color:var(--text); }
+.pill.active{
+  border-color:var(--accent);
+  color:#070B09;
+  background:linear-gradient(135deg, var(--accent-bright) 0%, var(--accent) 100%);
+  box-shadow:0 4px 16px rgba(255,183,3,0.28);
+}
+
+/* ===== Section Headers ===== */
+.section{
+  border-top:1px solid var(--line-soft);
+  padding:18px 0 4px;
+}
+.section-title{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  font-weight:700;
+  font-size:15px;
+  margin-bottom:10px;
+}
+.section-title .bar{
+  width:4px;
+  height:16px;
+  border-radius:2px;
+  background:var(--accent);
+  flex:0 0 auto;
+}
+.section-sub{
+  font-size:12px;
+  color:var(--muted);
+  margin:-4px 0 12px;
+}
+
+/* ===== Card & Surface Utilities ===== */
+.card-elevated{
+  background:linear-gradient(165deg, var(--surface) 0%, var(--surface-2) 100%);
+  border:1px solid var(--line);
+  border-radius:14px;
+  box-shadow:var(--shadow);
+}
+
+.empty-state,.state-msg{
+  text-align:center;
+  color:var(--muted);
+  font-size:13px;
+  padding:28px 14px;
+  line-height:1.6;
+}
+.skeleton{
+  background:linear-gradient(90deg, var(--surface) 25%, var(--surface-2) 50%, var(--surface) 75%);
+  background-size:200% 100%;
+  animation:shimmer 1.4s infinite;
+  border-radius:10px;
+}
+@keyframes shimmer{ 0%{background-position:200% 0;} 100%{background-position:-200% 0;} }
+
+.toast{
+  position:fixed;
+  left:50%;
+  bottom:calc(78px + env(safe-area-inset-bottom));
+  transform:translateX(-50%) translateY(8px);
+  z-index:1100;
+  background:var(--surface);
+  border:1.5px solid var(--accent);
+  color:var(--text);
+  padding:10px 16px;
+  border-radius:10px;
+  font-size:13px;
+  font-weight:600;
+  opacity:0;
+  pointer-events:none;
+  transition:opacity .22s ease, transform .22s ease;
+  max-width:90%;
+  text-align:center;
+  box-shadow:var(--shadow);
+}
+.toast.show{
+  opacity:1;
+  transform:translateX(-50%) translateY(0);
+}
+
+.pin-reset-wrap{
+  text-align:center;
+  margin:22px 0 8px;
+}
+.pin-reset-wrap a{
+  color:var(--muted);
+  font-size:11.5px;
+  text-decoration:none;
+}
+.pin-reset-wrap a:hover{ color:var(--accent); }
+
+/* ===== Tablet & Desktop Responsive Breakpoints ===== */
+@media (min-width: 768px){
+  #app{
+    max-width:1080px;
+    padding:0 28px 48px;
+  }
+  #app.has-save-bar{
+    padding-bottom:64px;
+  }
+  header.topbar{
+    padding:22px 0 12px;
+  }
+  .brand{ font-size:30px; }
+  .app-nav{
+    position:static;
+    display:flex;
+    flex-wrap:wrap;
+    gap:6px;
+    padding:6px;
+    margin:4px 0 18px;
+    background:var(--surface);
+    border:1px solid var(--line);
+    border-radius:12px;
+    backdrop-filter:none;
+    box-shadow:var(--shadow);
+  }
+  .app-nav-item{
+    flex:1 1 0;
+    flex-direction:row;
+    gap:7px;
+    padding:9px 12px;
+    font-size:13px;
+  }
+  .app-nav-item .nav-ico{ font-size:15px; }
+  .toast{
+    bottom:28px;
+  }
+}
